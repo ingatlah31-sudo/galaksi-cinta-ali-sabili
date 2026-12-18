@@ -1,0 +1,4066 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy Anniversary ke-7 • Ali Sabili</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Exo+2:wght@700;800&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+    :root {
+      --bg-deep: #090312;
+      --rose: #ff5a9e;
+      --rose-light: #ffd6ec;
+      --gold-soft: #ffe2a8;
+      --glass-border: rgba(255, 222, 240, 0.28);
+    }
+
+    body {
+      background: var(--bg-deep);
+      color: #fff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    canvas.webgl-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    canvas.webgl-canvas:active { cursor: grabbing; }
+
+    /* ================= INTRO OVERLAY ================= */
+    #intro {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      text-align: center;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 48%, #240c3c 0%, #120522 52%, #070210 100%);
+      transition: opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1), visibility 1.15s ease, transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #intro.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: scale(1.14);
+    }
+
+    #intro-sky {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* ================= TOP RIGHT MUSIC PILL ================= */
+    #top-music-bar {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      z-index: 65;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 6px 5px 12px;
+      border-radius: 999px;
+      background: rgba(34, 16, 52, 0.56);
+      border: 1px solid rgba(255, 214, 238, 0.24);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 18px rgba(255, 90, 158, 0.14);
+      cursor: pointer;
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+    #top-music-bar:hover {
+      border-color: rgba(255, 214, 238, 0.45);
+      background: rgba(46, 20, 68, 0.68);
+    }
+
+    .music-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: rgba(255, 232, 246, 0.9);
+      padding-right: 4px;
+      white-space: nowrap;
+    }
+    .music-note-badge {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      font-size: 0.7rem;
+      background: linear-gradient(135deg, rgba(255, 118, 184, 0.35), rgba(168, 85, 247, 0.38));
+      border: 1px solid rgba(255, 210, 238, 0.32);
+      color: #ffd6ec;
+    }
+    .music-note-badge.playing {
+      animation: notePulse 1.6s ease-in-out infinite;
+    }
+    @keyframes notePulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 rgba(255, 90, 158, 0); }
+      50% { transform: scale(1.1); box-shadow: 0 0 10px rgba(255, 90, 158, 0.65); }
+    }
+
+    #top-music {
+      border: 1px solid rgba(255, 214, 238, 0.22);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      color: #fff2f9;
+      padding: 5px 12px;
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+    #top-music:hover {
+      background: rgba(255, 90, 158, 0.32);
+    }
+
+    /* ================= CARD WRAPPER & MASCOT ================= */
+    .card-wrap {
+      position: relative;
+      width: min(92vw, 496px);
+      z-index: 10;
+      padding-top: 76px;
+      animation: floatCard 5.2s ease-in-out infinite;
+    }
+    .card-tilt {
+      position: relative;
+      transition: transform 0.22s ease-out;
+      will-change: transform;
+    }
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* Kawaii Bunny Spidey & Bow Bunny on Fluffy Cloud */
+    .bunny-top {
+      position: absolute;
+      top: -88px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 226px;
+      height: 146px;
+      z-index: 30;
+      pointer-events: none;
+      filter: drop-shadow(0 8px 22px rgba(255, 118, 184, 0.45)) drop-shadow(0 0 10px rgba(255, 232, 248, 0.3));
+    }
+
+    .pat-arm {
+      transform-origin: 140px 79px;
+      animation: patMotion 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite alternate;
+    }
+    @keyframes patMotion {
+      0% { transform: rotate(-22deg) translate(2px, -4px); }
+      100% { transform: rotate(14deg) translate(-3px, 4px); }
+    }
+
+    .spidey-body-bounce {
+      transform-origin: 98px 98px;
+      animation: buttBounce 0.42s ease-in-out infinite alternate;
+    }
+    @keyframes buttBounce {
+      0% { transform: scaleY(1) scaleX(1) translateY(0); }
+      100% { transform: scaleY(0.93) scaleX(1.03) translateY(2.5px); }
+    }
+
+    .impact-lines {
+      transform-origin: 112px 80px;
+      animation: flashLines 0.84s ease-in-out infinite;
+    }
+    @keyframes flashLines {
+      0%, 38% { opacity: 0; transform: scale(0.75); }
+      56%, 80% { opacity: 0.95; transform: scale(1.06); }
+      100% { opacity: 0; transform: scale(1.12); }
+    }
+
+    .pat-text {
+      font-family: 'Caveat', cursive;
+      font-size: 16px;
+      font-weight: 700;
+      fill: #ffeaf6;
+      filter: drop-shadow(0 0 6px rgba(255, 120, 190, 0.8));
+      animation: popPat 0.84s ease-in-out infinite;
+    }
+    @keyframes popPat {
+      0%, 35% { opacity: 0.55; transform: translateY(2px); }
+      60%, 100% { opacity: 1; transform: translateY(-3px); }
+    }
+
+    .floating-heart {
+      animation: floatH 2s ease-in-out infinite;
+    }
+    .floating-heart.h2 { animation-delay: 0.55s; }
+    .floating-heart.h3 { animation-delay: 1.05s; }
+    @keyframes floatH {
+      0%, 100% { transform: translateY(0) scale(0.96); opacity: 0.78; }
+      50% { transform: translateY(-6px) scale(1.14); opacity: 1; }
+    }
+
+    /* ================= FROSTED COSMIC GLASS CARD ================= */
+    .card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 58px 34px 28px;
+      border-radius: 26px;
+      background:
+        radial-gradient(circle at var(--mx, 20%) var(--my, 15%), rgba(255, 224, 245, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 0% 0%, rgba(255, 224, 175, 0.32) 0%, rgba(255, 186, 195, 0.08) 28%, transparent 56%),
+        radial-gradient(circle at 100% 100%, rgba(255, 210, 165, 0.32) 0%, rgba(255, 134, 192, 0.10) 30%, transparent 58%),
+        linear-gradient(155deg, rgba(44, 17, 64, 0.38) 0%, rgba(20, 8, 36, 0.52) 55%, rgba(42, 15, 58, 0.42) 100%);
+      border: 1px solid rgba(255, 224, 242, 0.32);
+      backdrop-filter: blur(13px) saturate(135%);
+      -webkit-backdrop-filter: blur(13px) saturate(135%);
+      box-shadow:
+        0 26px 68px rgba(4, 1, 12, 0.66),
+        0 0 48px rgba(255, 100, 178, 0.22),
+        inset 0 1px 0 rgba(255, 236, 215, 0.42),
+        inset 0 -1px 0 rgba(255, 206, 178, 0.24);
+      overflow: hidden;
+    }
+
+    .card-ornament {
+      position: absolute;
+      font-size: 0.78rem;
+      color: rgba(255, 228, 176, 0.78);
+      text-shadow: 0 0 10px rgba(255, 214, 145, 0.85);
+      pointer-events: none;
+      animation: twinkleStar 3.2s ease-in-out infinite;
+    }
+    .card-ornament.tl { top: 14px; left: 18px; }
+    .card-ornament.tr { top: 14px; right: 18px; animation-delay: 0.9s; }
+    .card-ornament.bl { bottom: 14px; left: 18px; animation-delay: 1.6s; }
+    .card-ornament.br { bottom: 14px; right: 18px; animation-delay: 2.3s; }
+
+    /* Live Anniversary Countdown Strip */
+    .countdown-strip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin: 0 auto 18px;
+      padding: 7px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 220, 240, 0.2);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 18px rgba(0, 0, 0, 0.22);
+    }
+    .cd-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 42px;
+    }
+    .cd-val {
+      font-family: 'Exo 2', 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: #fff2fa;
+      text-shadow: 0 0 12px rgba(255, 118, 190, 0.75);
+    }
+    .cd-lbl {
+      font-size: 0.58rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: rgba(255, 218, 238, 0.72);
+      margin-top: 2px;
+    }
+    .cd-sep {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: rgba(255, 210, 175, 0.65);
+      margin-bottom: 10px;
+    }
+    .cd-celebrate {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #ffe6b8;
+      letter-spacing: 0.03em;
+      text-shadow: 0 0 12px rgba(255, 180, 130, 0.8);
+    }
+
+    /* Luminous corner glint accents (top-left & bottom-right) */
+    .card::before,
+    .card::after {
+      content: "";
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      pointer-events: none;
+      border-radius: 22px;
+    }
+    .card::before {
+      top: -1px;
+      left: -1px;
+      border-top: 1.5px solid rgba(255, 230, 190, 0.78);
+      border-left: 1.5px solid rgba(255, 230, 190, 0.65);
+      mask-image: linear-gradient(135deg, #000 0%, transparent 62%);
+      -webkit-mask-image: linear-gradient(135deg, #000 0%, transparent 62%);
+    }
+    .card::after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 1.5px solid rgba(255, 224, 184, 0.78);
+      border-right: 1.5px solid rgba(255, 224, 184, 0.65);
+      mask-image: linear-gradient(315deg, #000 0%, transparent 62%);
+      -webkit-mask-image: linear-gradient(315deg, #000 0%, transparent 62%);
+    }
+
+    .date-pill {
+      display: inline-block;
+      font-size: 0.71rem;
+      font-weight: 500;
+      letter-spacing: 0.025em;
+      padding: 5px 15px;
+      border-radius: 999px;
+      color: rgba(255, 236, 248, 0.92);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 220, 240, 0.22);
+      margin-bottom: 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .card h1 {
+      font-family: 'Great Vibes', cursive;
+      font-weight: 400;
+      font-size: clamp(1.95rem, 5.1vw, 2.72rem);
+      line-height: 1.15;
+      margin-bottom: 10px;
+      color: #ffe8f3;
+      filter: drop-shadow(0 0 14px rgba(255, 138, 196, 0.45));
+    }
+
+    .title-line {
+      display: block;
+      white-space: nowrap;
+      background: linear-gradient(180deg, #fffafd 0%, #ffe0ee 54%, #ffc0db 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .title-accent {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .title-sparkle {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 0.95rem;
+      color: var(--gold-soft);
+      -webkit-text-fill-color: var(--gold-soft);
+      text-shadow: 0 0 10px rgba(255, 224, 150, 0.95), 0 0 18px rgba(255, 120, 190, 0.6);
+      animation: twinkleStar 2.4s ease-in-out infinite;
+    }
+    .title-sparkle.s2 { animation-delay: 1.1s; }
+    @keyframes twinkleStar {
+      0%, 100% { opacity: 0.65; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.22); }
+    }
+
+    .card p {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 600;
+      color: rgba(255, 242, 250, 0.96);
+      font-size: 1.08rem;
+      letter-spacing: 0.015em;
+      line-height: 1.56;
+      max-width: 432px;
+      min-height: 76px;
+      margin: 0 auto 16px;
+      text-shadow: 0 1px 10px rgba(10, 2, 20, 0.65), 0 0 16px rgba(255, 145, 205, 0.22);
+    }
+
+    .btn {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 228, 242, 0.52);
+      border-radius: 999px;
+      padding: 13px 32px;
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #fff;
+      background: linear-gradient(95deg, #ff85bc 0%, #ff549c 50%, #e43a98 100%);
+      cursor: pointer;
+      box-shadow:
+        0 8px 28px rgba(255, 84, 156, 0.62),
+        0 0 22px rgba(255, 134, 196, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.55);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+      animation: btnGlowPulse 3.2s ease-in-out infinite;
+    }
+    @keyframes btnGlowPulse {
+      0%, 100% {
+        box-shadow:
+          0 8px 26px rgba(255, 84, 156, 0.58),
+          0 0 20px rgba(255, 134, 196, 0.4),
+          inset 0 1px 1px rgba(255, 255, 255, 0.5);
+      }
+      50% {
+        box-shadow:
+          0 10px 36px rgba(255, 84, 156, 0.82),
+          0 0 32px rgba(255, 160, 212, 0.62),
+          inset 0 1px 1px rgba(255, 255, 255, 0.68);
+      }
+    }
+    .btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -80%;
+      width: 52%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+      transform: skewX(-24deg);
+      animation: idleSheen 4.2s ease-in-out infinite;
+    }
+    @keyframes idleSheen {
+      0%, 62% { left: -80%; }
+      100% { left: 145%; }
+    }
+    .btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow:
+        0 10px 34px rgba(255, 84, 156, 0.78),
+        0 0 28px rgba(255, 150, 208, 0.55),
+        inset 0 1px 1px rgba(255, 255, 255, 0.65);
+    }
+    .btn:hover::after {
+      left: 135%;
+    }
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .sub-hint {
+      display: block;
+      margin-top: 11px;
+      font-size: 0.71rem;
+      color: rgba(255, 220, 240, 0.74);
+      letter-spacing: 0.01em;
+    }
+
+    .footer-note {
+      position: fixed;
+      bottom: 16px;
+      left: 20px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: rgba(255, 232, 246, 0.86);
+      background: rgba(34, 14, 52, 0.46);
+      border: 1px solid rgba(255, 214, 238, 0.24);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 6px 14px;
+      border-radius: 999px;
+      z-index: 55;
+      pointer-events: none;
+      letter-spacing: 0.025em;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3), 0 0 16px rgba(255, 96, 174, 0.16);
+    }
+
+    /* ================= LOVE LETTER MODAL ================= */
+    #letter-modal,
+    #gallery-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      display: grid;
+      place-items: center;
+      background: rgba(8, 2, 16, 0.84);
+      backdrop-filter: blur(13px);
+      -webkit-backdrop-filter: blur(13px);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.35s ease;
+      padding: 18px;
+    }
+    #letter-modal.open,
+    #gallery-modal.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* ================= SPIDER-MAN MEMORY GALLERY MODAL ================= */
+    .gallery-box {
+      max-width: 560px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 90, 145, 0.5) transparent;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(235, 45, 75, 0.16), transparent 46%),
+        radial-gradient(circle at 100% 100%, rgba(255, 118, 184, 0.18), transparent 52%),
+        linear-gradient(155deg, rgba(42, 14, 56, 0.95), rgba(16, 5, 28, 0.97));
+      border: 1px solid rgba(255, 200, 226, 0.36);
+      border-radius: 26px;
+      padding: 22px 24px 24px;
+      text-align: center;
+      box-shadow: 0 26px 68px rgba(0, 0, 0, 0.7), 0 0 48px rgba(238, 48, 96, 0.25);
+      transform: scale(0.92);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #gallery-modal.open .gallery-box {
+      transform: scale(1);
+    }
+    .gallery-box::-webkit-scrollbar { width: 6px; }
+    .gallery-box::-webkit-scrollbar-track { background: transparent; }
+    .gallery-box::-webkit-scrollbar-thumb {
+      background: rgba(255, 102, 160, 0.48);
+      border-radius: 999px;
+    }
+
+    .gallery-spidey-wrap {
+      display: flex;
+      justify-content: center;
+      margin: -6px auto 2px;
+    }
+    .gallery-spidey {
+      width: 230px;
+      height: 122px;
+      filter: drop-shadow(0 8px 20px rgba(238, 48, 92, 0.45));
+      animation: kittyFloat 3.4s ease-in-out infinite;
+    }
+    .spidey-wave-arm {
+      transform-origin: 124px 86px;
+      animation: kittyWave 0.65s ease-in-out infinite alternate;
+    }
+
+    .gallery-heading {
+      font-family: 'Great Vibes', cursive;
+      font-weight: 400;
+      font-size: 2.3rem;
+      color: #ffe8f3;
+      margin-bottom: 14px;
+      text-shadow: 0 0 14px rgba(255, 102, 168, 0.5);
+    }
+
+    .photo-stage {
+      position: relative;
+      width: 100%;
+      height: clamp(235px, 42vh, 330px);
+      border-radius: 18px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255, 96, 168, 0.2), rgba(22, 8, 36, 0.92));
+      border: 1px solid rgba(255, 214, 236, 0.34);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), inset 0 0 24px rgba(255, 120, 190, 0.14);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .photo-backdrop {
+      position: absolute;
+      inset: -16px;
+      background-size: cover;
+      background-position: center;
+      filter: blur(18px) brightness(0.45) saturate(1.2);
+      transform: scale(1.08);
+      z-index: 1;
+      transition: background-image 0.35s ease;
+    }
+    .photo-stage img {
+      position: relative;
+      z-index: 2;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 10px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.35s ease, transform 0.4s ease;
+    }
+
+    .photo-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 220, 240, 0.42);
+      background: rgba(20, 6, 32, 0.62);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.2s ease, transform 0.2s ease;
+      z-index: 4;
+    }
+    .photo-nav:hover {
+      background: rgba(255, 82, 152, 0.55);
+      transform: translateY(-50%) scale(1.08);
+    }
+    .photo-nav.prev { left: 10px; }
+    .photo-nav.next { right: 10px; }
+
+    .memory-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: #ffedf7;
+      margin-bottom: 8px;
+      letter-spacing: 0.02em;
+      text-shadow: 0 0 12px rgba(255, 130, 196, 0.35);
+    }
+    .memory-meaning {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: 1.08rem;
+      line-height: 1.68;
+      color: rgba(255, 238, 248, 0.95);
+      text-align: center;
+      margin: 0 auto 16px;
+      padding: 0 8px;
+    }
+
+    .gallery-dots {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    .gallery-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      border: 0;
+      background: rgba(255, 214, 236, 0.3);
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .gallery-dot.active {
+      width: 24px;
+      background: linear-gradient(90deg, #ff66aa, #ff99cc);
+      box-shadow: 0 0 10px rgba(255, 92, 168, 0.75);
+    }
+
+    .letter-box {
+      max-width: 510px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 130, 196, 0.45) transparent;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(255, 218, 175, 0.14), transparent 45%),
+        radial-gradient(circle at 100% 100%, rgba(255, 118, 184, 0.16), transparent 50%),
+        linear-gradient(150deg, rgba(44, 15, 58, 0.94), rgba(18, 6, 28, 0.96));
+      border: 1px solid rgba(255, 218, 238, 0.38);
+      border-radius: 24px;
+      padding: 30px 28px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 46px rgba(255, 90, 158, 0.28);
+      transform: scale(0.92);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .letter-box::-webkit-scrollbar {
+      width: 6px;
+    }
+    .letter-box::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .letter-box::-webkit-scrollbar-thumb {
+      background: rgba(255, 130, 196, 0.45);
+      border-radius: 999px;
+    }
+    .letter-box::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 150, 208, 0.72);
+    }
+    #letter-modal.open .letter-box {
+      transform: scale(1);
+    }
+    .letter-kitty-wrap {
+      display: flex;
+      justify-content: center;
+      margin: -6px auto 6px;
+    }
+    .letter-kitty {
+      width: 236px;
+      height: 140px;
+      filter: drop-shadow(0 8px 20px rgba(255, 110, 186, 0.42));
+      animation: kittyFloat 3.4s ease-in-out infinite;
+    }
+    @keyframes kittyFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .kitty-wave-arm {
+      transform-origin: 126px 96px;
+      animation: kittyWave 0.65s ease-in-out infinite alternate;
+    }
+    @keyframes kittyWave {
+      0% { transform: rotate(-18deg); }
+      100% { transform: rotate(20deg); }
+    }
+    .kitty-wave-lines {
+      animation: wavePulse 1.3s ease-in-out infinite;
+    }
+    @keyframes wavePulse {
+      0%, 100% { opacity: 0.35; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.06); }
+    }
+    .kitty-bubble {
+      animation: bubblePop 2.8s ease-in-out infinite;
+      transform-origin: 196px 48px;
+    }
+    @keyframes bubblePop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-3px) scale(1.03); }
+    }
+
+    .letter-box h2 {
+      font-family: 'Great Vibes', cursive;
+      font-weight: 400;
+      font-size: 2.45rem;
+      color: #ffe4f2;
+      margin-bottom: 14px;
+      text-shadow: 0 0 14px rgba(255, 120, 190, 0.45);
+    }
+    .letter-box p {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: 1.12rem;
+      line-height: 1.72;
+      letter-spacing: 0.012em;
+      color: #fff0f8;
+      margin-bottom: 24px;
+      white-space: pre-line;
+      text-align: left;
+    }
+
+    /* ================= STAGE 1: LOVE QUESTION GATE ================= */
+    #love-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.75s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #love-gate.passed {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: scale(1.08);
+    }
+
+    .gate-card {
+      position: relative;
+      width: min(92vw, 468px);
+      padding: 36px 30px 34px;
+      border-radius: 26px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(255, 224, 175, 0.32) 0%, rgba(255, 186, 195, 0.08) 30%, transparent 58%),
+        radial-gradient(circle at 100% 100%, rgba(255, 210, 165, 0.32) 0%, rgba(255, 134, 192, 0.12) 32%, transparent 60%),
+        linear-gradient(155deg, rgba(46, 18, 66, 0.48) 0%, rgba(22, 9, 38, 0.62) 55%, rgba(44, 15, 60, 0.52) 100%);
+      border: 1px solid rgba(255, 224, 242, 0.34);
+      backdrop-filter: blur(14px) saturate(135%);
+      -webkit-backdrop-filter: blur(14px) saturate(135%);
+      box-shadow:
+        0 26px 68px rgba(4, 1, 12, 0.68),
+        0 0 48px rgba(255, 96, 176, 0.24),
+        inset 0 1px 0 rgba(255, 236, 215, 0.42),
+        inset 0 -1px 0 rgba(255, 206, 178, 0.24);
+      animation: floatCard 4.8s ease-in-out infinite;
+    }
+
+    .gate-emblem {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 96px;
+      height: 82px;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 8px 22px rgba(255, 92, 168, 0.55));
+      animation: heartPop 2s ease-in-out infinite;
+    }
+    .inline-icon {
+      display: inline-block;
+      vertical-align: -0.18em;
+      flex-shrink: 0;
+    }
+    .gate-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      padding: 5px 15px;
+      border-radius: 999px;
+      color: rgba(255, 236, 248, 0.94);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 220, 240, 0.24);
+      margin-bottom: 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .btn-with-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    @keyframes heartPop {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .gate-card h2 {
+      font-family: 'Great Vibes', cursive;
+      font-weight: 400;
+      font-size: clamp(2.35rem, 6.5vw, 3.15rem);
+      line-height: 1.15;
+      margin: 4px 0 12px;
+      background: linear-gradient(180deg, #fffafd 0%, #ffe0ee 54%, #ffc0db 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 14px rgba(255, 138, 196, 0.5));
+    }
+
+    .gate-subtitle {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: 1.12rem;
+      line-height: 1.5;
+      color: rgba(255, 240, 250, 0.94);
+      min-height: 52px;
+      margin: 0 auto 24px;
+      max-width: 360px;
+      transition: opacity 0.2s ease;
+    }
+
+    .gate-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      min-height: 54px;
+    }
+
+    .btn-no {
+      border: 1px solid rgba(255, 214, 236, 0.38);
+      border-radius: 999px;
+      padding: 12px 26px;
+      font-family: inherit;
+      font-size: 0.83rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: rgba(255, 232, 245, 0.92);
+      background: rgba(34, 14, 52, 0.65);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+      transition: left 0.06s ease-out, top 0.06s ease-out, transform 0.06s ease-out, opacity 0.35s ease;
+      white-space: nowrap;
+      touch-action: none;
+    }
+    .btn-no.escaping {
+      position: fixed;
+      z-index: 64;
+      margin: 0;
+    }
+    .btn-no.hidden-no {
+      opacity: 0;
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .card-wrap.awaiting-gate {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: scale(0.92);
+      animation: none;
+    }
+    .card-wrap {
+      transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.15s, visibility 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+    }
+
+    @media (max-width: 520px) {
+      #top-music-bar {
+        top: 12px;
+        right: 12px;
+        padding: 4px 5px 4px 10px;
+      }
+      .music-status { font-size: 0.68rem; }
+      #top-music { font-size: 0.68rem; padding: 4px 10px; }
+      .card-wrap { padding-top: 72px; }
+      .bunny-top { width: 204px; height: 132px; top: -82px; }
+      .card { padding: 54px 20px 24px; }
+      .footer-note { left: 14px; bottom: 12px; font-size: 0.7rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top-Right Segmented Music Control -->
+  <div id="top-music-bar" role="region" aria-label="Kontrol Musik">
+    <span class="music-status">
+      <span class="music-note-badge" id="music-note-badge">♪</span>
+      <span id="music-status-text">Music: Ready</span>
+    </span>
+    <button id="top-music" type="button">▶ Putar Musik</button>
+  </div>
+
+  <!-- Intro Cosmic Heart Screen -->
+  <div id="intro">
+    <canvas id="intro-sky"></canvas>
+
+    <!-- Stage 1: Interactive Love Question Gate (Ali cinta Anisa gak?) -->
+    <div id="love-gate">
+      <div class="gate-card" id="gate-card">
+        <span class="card-ornament tl" aria-hidden="true">✦</span>
+        <span class="card-ornament tr" aria-hidden="true">✧</span>
+        <span class="card-ornament bl" aria-hidden="true">✧</span>
+        <span class="card-ornament br" aria-hidden="true">✦</span>
+
+        <!-- Custom Glossy Crystal Heart & Sparkle Emblem SVG -->
+        <div class="gate-emblem" aria-hidden="true">
+          <svg width="96" height="82" viewBox="0 0 96 82" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="gateGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FF88C8" stop-opacity="0.65"/>
+                <stop offset="65%" stop-color="#FF4DA6" stop-opacity="0.16"/>
+                <stop offset="100%" stop-color="#FF4DA6" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="crystalHeart" x1="20" y1="14" x2="76" y2="70" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFD4EB"/>
+                <stop offset="35%" stop-color="#FF66B2"/>
+                <stop offset="78%" stop-color="#E62E8A"/>
+                <stop offset="100%" stop-color="#B8196C"/>
+              </linearGradient>
+              <linearGradient id="goldRing" x1="12" y1="20" x2="84" y2="62" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFF2CC" stop-opacity="0.9"/>
+                <stop offset="50%" stop-color="#FFB6DE" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#FFE0A6" stop-opacity="0.9"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="48" cy="43" rx="44" ry="34" fill="url(#gateGlow)"/>
+            <!-- Delicate Tilted Orbital Ring -->
+            <ellipse cx="48" cy="44" rx="38" ry="14" transform="rotate(-16 48 44)" stroke="url(#goldRing)" stroke-width="1.6" stroke-dasharray="3 3"/>
+            <!-- Glossy 3D Crystal Heart -->
+            <path d="M48 68 C22 50 18 28 31 20 C39 15 46 21 48 27 C50 21 57 15 65 20 C78 28 74 50 48 68 Z"
+                  fill="url(#crystalHeart)" stroke="#FFE8F5" stroke-width="1.6" stroke-linejoin="round"/>
+            <!-- Soft Gloss Reflection -->
+            <ellipse cx="35" cy="31" rx="7.5" ry="4" transform="rotate(-34 35 31)" fill="#FFFFFF" opacity="0.65"/>
+            <circle cx="30" cy="39" r="2.2" fill="#FFFFFF" opacity="0.5"/>
+            <!-- Twinkling 4-Point Diamond Stars -->
+            <path d="M77 16 Q78.5 21 83 22.5 Q78.5 24 77 29 Q75.5 24 71 22.5 Q75.5 21 77 16 Z" fill="#FFF3D2"/>
+            <path d="M19 52 Q20 55.5 23.5 56.5 Q20 57.5 19 61 Q18 57.5 14.5 56.5 Q18 55.5 19 52 Z" fill="#FFD6EC"/>
+            <circle cx="22" cy="21" r="2" fill="#FFE6B0"/>
+            <circle cx="76" cy="54" r="1.8" fill="#FFE6B0"/>
+          </svg>
+        </div>
+
+        <div class="gate-pill">
+          <svg class="inline-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2.5" y="5" width="19" height="14" rx="3.5" stroke="#FFD6EC" stroke-width="1.8"/>
+            <path d="M4 6.5 L12 12.5 L20 6.5" stroke="#FFD6EC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 14.2 C10.3 12.9 10 11.4 10.9 10.9 C11.4 10.6 11.8 11 12 11.4 C12.2 11 12.6 10.6 13.1 10.9 C14 11.4 13.7 12.9 12 14.2 Z" fill="#FF6EB8"/>
+          </svg>
+          <span>Jawab Dulu Sebelum Masuk</span>
+        </div>
+
+        <h2>Ali cinta Anisa gak?</h2>
+        <p class="gate-subtitle" id="gate-subtitle">Jawab yang jujur dari hati paling dalam ya, Sayang... ✦</p>
+        <div class="gate-actions">
+          <button class="btn btn-with-icon" id="yes-love-btn" type="button">
+            <span>Cinta Banget!</span>
+            <svg class="inline-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 20.5 C4.5 15.2 3.2 8.8 7.2 6.1 C9.6 4.5 11.5 6.3 12 8 C12.5 6.3 14.4 4.5 16.8 6.1 C20.8 8.8 19.5 15.2 12 20.5 Z" fill="#FFF2F9"/>
+              <path d="M19.5 3.5 L20.3 5.7 L22.5 6.5 L20.3 7.3 L19.5 9.5 L18.7 7.3 L16.5 6.5 L18.7 5.7 Z" fill="#FFE6A8"/>
+            </svg>
+          </button>
+          <button class="btn-no btn-with-icon" id="no-love-btn" type="button">
+            <span>Gakkkk</span>
+            <svg class="inline-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.5" fill="#FFE3F0" stroke="#FF85C0" stroke-width="1.5"/>
+              <path d="M7.5 10.2 L10 11.3 L7.5 12.4" stroke="#5A1C46" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M16.5 10.2 L14 11.3 L16.5 12.4" stroke="#5A1C46" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M9 15 Q12 17.5 15 15" stroke="#5A1C46" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+              <path d="M10.5 16 Q12 19.6 13.5 16" fill="#FF5A9E" stroke="#5A1C46" stroke-width="1.1"/>
+              <ellipse cx="6.8" cy="14" rx="1.6" ry="0.9" fill="#FF8AC4" opacity="0.8"/>
+              <ellipse cx="17.2" cy="14" rx="1.6" ry="0.9" fill="#FF8AC4" opacity="0.8"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-wrap awaiting-gate" id="card-wrap">
+      <div class="card-tilt" id="card-tilt">
+      <!-- Kawaii Bunny Spidey & Bow Bunny on Fluffy Cloud -->
+      <svg class="bunny-top" viewBox="0 0 240 152" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="cloudGrad" x1="120" y1="84" x2="120" y2="142" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="68%" stop-color="#FFF2FA"/>
+            <stop offset="100%" stop-color="#E7CCF2"/>
+          </linearGradient>
+          <radialGradient id="cloudGlow" cx="50%" cy="55%" r="52%">
+            <stop offset="0%" stop-color="#FFD8F0" stop-opacity="0.72"/>
+            <stop offset="70%" stop-color="#FF9AD2" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#FF7BC4" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="bunnyWhite" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="82%" stop-color="#FFF5FA"/>
+            <stop offset="100%" stop-color="#F7E2F0"/>
+          </linearGradient>
+          <linearGradient id="spideyRed" x1="60" y1="62" x2="96" y2="106" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#F03A4B"/>
+            <stop offset="65%" stop-color="#D62235"/>
+            <stop offset="100%" stop-color="#A81829"/>
+          </linearGradient>
+          <linearGradient id="bowPink" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FF7BB8"/>
+            <stop offset="100%" stop-color="#E83B8C"/>
+          </linearGradient>
+          <linearGradient id="innerEar" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFB6D6"/>
+            <stop offset="100%" stop-color="#FFD8EA"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Soft Cloud Aura -->
+        <ellipse cx="118" cy="116" rx="92" ry="30" fill="url(#cloudGlow)"/>
+
+        <!-- Fluffy Multi-Puff Cloud -->
+        <g>
+          <path d="M44 122 C30 122 24 109 32 99 C37 92 46 91 53 93 C57 81 71 76 84 82 C92 72 110 70 122 77 C134 71 151 74 159 84 C169 81 182 86 186 96 C195 98 201 108 195 117 C191 124 182 126 172 126 C165 133 151 135 139 131 C128 137 109 137 97 131 C84 136 67 134 59 126 C53 126 48 124 44 122 Z"
+                fill="url(#cloudGrad)" stroke="#FFF8FD" stroke-width="1.5"/>
+          <!-- Soft Lavender Underside Shadow on Cloud -->
+          <path d="M49 121 C61 128 84 132 100 126 C113 132 132 132 144 126 C158 130 176 126 186 118"
+                stroke="#D9B4EB" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+        </g>
+
+        <!-- Floating Cute Hearts -->
+        <path class="floating-heart" d="M44 64 C44 59.5 49.5 57.5 52 61.5 C54.5 57.5 60 59.5 60 64 C60 69.5 52 74 52 74 C52 74 44 69.5 44 64 Z" fill="#FF66AA"/>
+        <path class="floating-heart h2" d="M107 24 C107 20.5 111.5 19 113.5 22.2 C115.5 19 120 20.5 120 24 C120 28.5 113.5 32 113.5 32 C113.5 32 107 28.5 107 24 Z" fill="#FF85C0"/>
+        <path class="floating-heart h3" d="M180 42 C180 39.2 183.6 38 185.2 40.6 C186.8 38 190.4 39.2 190.4 42 C190.4 45.6 185.2 48.5 185.2 48.5 C185.2 48.5 180 45.6 180 42 Z" fill="#FFA2D0"/>
+
+        <!-- Cute Sparkle Dots -->
+        <circle cx="38" cy="84" r="2.2" fill="#FFE6A8" opacity="0.9"/>
+        <circle cx="195" cy="70" r="2" fill="#FFE6A8" opacity="0.9"/>
+
+        <!-- 'pat pat!' Handwritten Text -->
+        <text x="176" y="74" class="pat-text">pat</text>
+        <text x="180" y="90" class="pat-text">pat!</text>
+
+        <!-- ===== LEFT BUNNY: Lying on tummy wearing cute Spider-Man hood ===== -->
+        <g>
+          <!-- Plump Body & Bouncing Butt -->
+          <g class="spidey-body-bounce">
+            <!-- Back Foot peeking out -->
+            <ellipse cx="140" cy="108" rx="9" ry="5.5" transform="rotate(14 140 108)" fill="url(#bunnyWhite)" stroke="#5A2B4C" stroke-width="2.1"/>
+            <!-- Main Chubby Tummy & Back -->
+            <path d="M80 96 C84 82 112 78 131 85 C144 90 148 103 139 111 C128 119 95 118 82 111 C76 108 77 101 80 96 Z"
+                  fill="url(#bunnyWhite)" stroke="#5A2B4C" stroke-width="2.1" stroke-linejoin="round"/>
+            <!-- Fluffy Round Bunny Tail -->
+            <circle cx="144" cy="96" r="7.5" fill="#FFFFFF" stroke="#5A2B4C" stroke-width="2"/>
+            <!-- Soft Blush Shading on Back -->
+            <ellipse cx="122" cy="96" rx="10" ry="6" fill="#FFD6E9" opacity="0.35"/>
+          </g>
+
+          <!-- Cute Bunny Ears sticking up from Spidey hood -->
+          <g transform="rotate(-24 66 58)">
+            <ellipse cx="66" cy="54" rx="7.2" ry="18.5" fill="url(#bunnyWhite)" stroke="#5A2B4C" stroke-width="2.1"/>
+            <ellipse cx="66" cy="55" rx="3.4" ry="12" fill="url(#innerEar)"/>
+          </g>
+          <g transform="rotate(-6 81 54)">
+            <ellipse cx="81" cy="51" rx="7.2" ry="18.5" fill="url(#bunnyWhite)" stroke="#5A2B4C" stroke-width="2.1"/>
+            <ellipse cx="81" cy="52" rx="3.4" ry="12" fill="url(#innerEar)"/>
+          </g>
+
+          <!-- Little Front Paw Tucked Under Chin -->
+          <ellipse cx="61" cy="106" rx="8.5" ry="5.5" transform="rotate(-10 61 106)" fill="url(#bunnyWhite)" stroke="#5A2B4C" stroke-width="2"/>
+
+          <!-- Head (Squishy Kawaii Circle) -->
+          <ellipse cx="80" cy="91" rx="22.5" ry="20.5" fill="url(#bunnyWhite)" stroke="#5A2B4C" stroke-width="2.1"/>
+
+          <!-- Red Spider-Man Hood / Mask Covering Top & Upper Face -->
+          <path d="M58 88 C58 68 102 68 102 88 C99 95 92 98 80 97 C68 98 61 95 58 88 Z"
+                fill="url(#spideyRed)" stroke="#5A2B4C" stroke-width="2"/>
+          <!-- Delicate Spider Web Lines on Hood -->
+          <path d="M80 71 V92 M69 73 L74 91 M91 73 L86 91 M61 82 Q80 77 99 82 M63 89 Q80 84 97 89"
+                stroke="#4A0D18" stroke-width="1.15" opacity="0.5" fill="none"/>
+          <!-- Expressive White Spider-Man Eyes -->
+          <path d="M63.5 85.5 C66 78.5 73.5 78.5 76.5 85 C74 89.5 66.5 89.5 63.5 85.5 Z"
+                fill="#FFFFFF" stroke="#2D0C1B" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M96.5 85.5 C94 78.5 86.5 78.5 83.5 85 C86 89.5 93.5 89.5 96.5 85.5 Z"
+                fill="#FFFFFF" stroke="#2D0C1B" stroke-width="2" stroke-linejoin="round"/>
+
+          <!-- Cute Lower Cheeks & Sweet Little Smile -->
+          <ellipse cx="66" cy="99" rx="3.8" ry="2.2" fill="#FF9FC9" opacity="0.8"/>
+          <ellipse cx="94" cy="99" rx="3.8" ry="2.2" fill="#FF9FC9" opacity="0.8"/>
+          <path d="M76.5 100.5 Q80 103.5 83.5 100.5" stroke="#5A2B4C" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          <!-- Tiny Front Right Paw -->
+          <ellipse cx="96" cy="109" rx="8" ry="5" transform="rotate(10 96 109)" fill="url(#bunnyWhite)" stroke="#5A2B4C" stroke-width="2"/>
+        </g>
+
+        <!-- Impact Lines when Patting -->
+        <g class="impact-lines" stroke="#FF78BA" stroke-width="2.2" stroke-linecap="round">
+          <line x1="106" y1="76" x2="100" y2="69"/>
+          <line x1="115" y1="73" x2="115" y2="65"/>
+          <line x1="124" y1="76" x2="130" y2="70"/>
+        </g>
+
+        <!-- ===== RIGHT BUNNY: Sitting happily with pink bow, patting left bunny ===== -->
+        <g>
+          <!-- Tall Cute Bunny Ears -->
+          <g transform="rotate(-10 144 34)">
+            <ellipse cx="144" cy="31" rx="7" ry="18.5" fill="url(#bunnyWhite)" stroke="#5A2B4C" stroke-width="2.1"/>
+            <ellipse cx="144" cy="32" rx="3.3" ry="11.5" fill="url(#innerEar)"/>
+          </g>
+          <g transform="rotate(14 160 34)">
+            <ellipse cx="160" cy="31" rx="7" ry="18.5" fill="url(#bunnyWhite)" stroke="#5A2B4C" stroke-width="2.1"/>
+            <ellipse cx="160" cy="32" rx="3.3" ry="11.5" fill="url(#innerEar)"/>
+          </g>
+
+          <!-- Sitting Plump Body -->
+          <path d="M137 78 C134 68 164 67 171 80 C177 91 174 108 160 112 C146 115 134 106 134 94 C134 87 136 82 137 78 Z"
+                fill="url(#bunnyWhite)" stroke="#5A2B4C" stroke-width="2.1"/>
+          <!-- Sitting Little Foot -->
+          <ellipse cx="162" cy="110" rx="9" ry="5.5" transform="rotate(-8 162 110)" fill="url(#bunnyWhite)" stroke="#5A2B4C" stroke-width="2"/>
+
+          <!-- Round Squishy Head -->
+          <ellipse cx="151" cy="60" rx="20.5" ry="18.5" fill="url(#bunnyWhite)" stroke="#5A2B4C" stroke-width="2.1"/>
+
+          <!-- Cute Pink Bow (Hello Kitty / Melody Style) -->
+          <g transform="rotate(16 164 43)">
+            <path d="M164 43 C156 35 150 41 155 47 C158 50 162 47 164 43 Z" fill="url(#bowPink)" stroke="#5A2B4C" stroke-width="1.7" stroke-linejoin="round"/>
+            <path d="M164 43 C172 35 178 41 173 47 C170 50 166 47 164 43 Z" fill="url(#bowPink)" stroke="#5A2B4C" stroke-width="1.7" stroke-linejoin="round"/>
+            <circle cx="164" cy="44" r="3.4" fill="#FFAAD2" stroke="#5A2B4C" stroke-width="1.6"/>
+          </g>
+
+          <!-- Joyful Squinting Eyes & Cute Blush -->
+          <path d="M139 59.5 Q143 54.5 147 59.5" stroke="#5A2B4C" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+          <path d="M153 59.5 Q157 54.5 161 59.5" stroke="#5A2B4C" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+          <ellipse cx="137" cy="64.5" rx="3.8" ry="2.2" fill="#FFA2CC" opacity="0.85"/>
+          <ellipse cx="163" cy="64.5" rx="3.8" ry="2.2" fill="#FFA2CC" opacity="0.85"/>
+          <!-- Sweet Little Smile -->
+          <path d="M147.5 64 Q150 67.5 152.5 64" stroke="#5A2B4C" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+
+          <!-- Animated Patting Paw -->
+          <g class="pat-arm">
+            <path d="M140 76 C128 74 116 77 111 82 C108 86 112 91 119 88 C126 86 134 83 142 83 Z"
+                  fill="url(#bunnyWhite)" stroke="#5A2B4C" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+        </g>
+      </svg>
+
+      <!-- Main Frosted Glass Card -->
+      <div class="card" id="intro-card">
+        <span class="card-ornament tl" aria-hidden="true">✦</span>
+        <span class="card-ornament tr" aria-hidden="true">✧</span>
+        <span class="card-ornament bl" aria-hidden="true">✧</span>
+        <span class="card-ornament br" aria-hidden="true">✦</span>
+        <div class="date-pill">7 Januari 2027 • 7 Tahun Cerita Kita</div>
+        <h1>
+          <span class="title-line">Happy Anniversary ke-7,</span>
+          <span class="title-accent">
+            <span class="title-sparkle">✦</span>
+            <span class="title-line">Sayang</span>
+            <span class="title-sparkle s2">✦</span>
+          </span>
+        </h1>
+        <p id="intro-subtitle"></p>
+        <div class="countdown-strip" id="anniv-countdown" aria-label="Hitung mundur menuju 7 Januari 2027"></div>
+        <button class="btn" id="enter-btn">MASUK KE SEMESTA KITA ✨</button>
+        <span class="sub-hint">Sentuh untuk membuka semesta &amp; surat cinta untukmu 💕</span>
+      </div>
+      </div>
+    </div>
+
+    <div class="footer-note">For You, Ali Sabili ✨</div>
+  </div>
+
+  <!-- Love Letter Modal (Opened by Clicking Hello Kitty) -->
+  <div id="letter-modal">
+    <div class="letter-box">
+      <!-- Waving Hello Kitty Greeting Illustration -->
+      <div class="letter-kitty-wrap" aria-hidden="true">
+        <svg class="letter-kitty" viewBox="0 0 264 156" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="hkAura" cx="50%" cy="54%" r="50%">
+              <stop offset="0%" stop-color="#FF9AD2" stop-opacity="0.45"/>
+              <stop offset="65%" stop-color="#FF5AA8" stop-opacity="0.12"/>
+              <stop offset="100%" stop-color="#FF5AA8" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="hkFur" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="82%" stop-color="#FFF6FC"/>
+              <stop offset="100%" stop-color="#F2D8EB"/>
+            </linearGradient>
+            <linearGradient id="hkDress" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FF7EC2"/>
+              <stop offset="100%" stop-color="#E63992"/>
+            </linearGradient>
+            <linearGradient id="hkBow" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#FF58A6"/>
+              <stop offset="100%" stop-color="#DF236E"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Soft Cosmic Pink Aura behind Hello Kitty -->
+          <ellipse cx="98" cy="86" rx="74" ry="62" fill="url(#hkAura)"/>
+
+          <!-- Floating Cute Hearts & Sparkles -->
+          <path class="floating-heart" d="M24 58 C24 54.5 28.5 53 30.5 56 C32.5 53 37 54.5 37 58 C37 62.5 30.5 66 30.5 66 C30.5 66 24 62.5 24 58 Z" fill="#FF72B6"/>
+          <path class="floating-heart h2" d="M148 112 C148 109.2 151.6 108 153.2 110.4 C154.8 108 158.4 109.2 158.4 112 C158.4 115.6 153.2 118.4 153.2 118.4 C153.2 118.4 148 115.6 148 112 Z" fill="#FFA6D4"/>
+          <circle cx="38" cy="36" r="2.2" fill="#FFE6A8"/>
+          <circle cx="244" cy="76" r="2" fill="#FFE6A8"/>
+
+          <!-- Speech Bubble Greeting -->
+          <g class="kitty-bubble">
+            <rect x="148" y="20" width="106" height="38" rx="19" fill="rgba(255, 240, 250, 0.94)" stroke="#FF85C4" stroke-width="2"/>
+            <path d="M156 54 L144 64 L167 57 Z" fill="rgba(255, 240, 250, 0.94)" stroke="#FF85C4" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M157 54 L166 56" stroke="rgba(255, 240, 250, 0.98)" stroke-width="3"/>
+            <text x="201" y="43" text-anchor="middle" fill="#6E1A52" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="700">Hai, Sayang! 💌</text>
+          </g>
+
+          <!-- Cute Motion Lines for Waving Paw -->
+          <g class="kitty-wave-lines" stroke="#FFD6EC" stroke-width="2.2" stroke-linecap="round" style="transform-origin: 152px 76px;">
+            <path d="M150 68 Q156 72 154 79"/>
+            <path d="M158 64 Q165 70 162 80"/>
+          </g>
+
+          <!-- Hello Kitty Feet -->
+          <ellipse cx="83" cy="141" rx="12" ry="8" fill="#FFFFFF" stroke="#3B1835" stroke-width="2.6"/>
+          <ellipse cx="113" cy="141" rx="12" ry="8" fill="#FFFFFF" stroke="#3B1835" stroke-width="2.6"/>
+
+          <!-- Left Arm Holding Tiny Love Envelope -->
+          <g>
+            <ellipse cx="64" cy="106" rx="12" ry="8" transform="rotate(-24 64 106)" fill="#FFFFFF" stroke="#3B1835" stroke-width="2.6"/>
+            <g transform="rotate(-14 54 114)">
+              <rect x="40" y="102" width="26" height="19" rx="3.5" fill="#FFF7FB" stroke="#E04690" stroke-width="1.8"/>
+              <path d="M41 103 L53 113 L65 103" stroke="#E04690" stroke-width="1.6" stroke-linejoin="round" fill="none"/>
+              <circle cx="53" cy="112" r="2.6" fill="#FF4D9E"/>
+            </g>
+          </g>
+
+          <!-- Animated Waving Right Arm -->
+          <g class="kitty-wave-arm">
+            <path d="M122 98 C134 90 144 80 146 72 C148 66 141 62 135 66 C128 71 122 81 117 90 Z"
+                  fill="#FFFFFF" stroke="#3B1835" stroke-width="2.6" stroke-linejoin="round"/>
+          </g>
+
+          <!-- Pink Overalls Dress -->
+          <path d="M74 91 L122 91 Q130 132 120 138 L76 138 Q66 132 74 91 Z"
+                fill="url(#hkDress)" stroke="#3B1835" stroke-width="2.6" stroke-linejoin="round"/>
+          <!-- White Collar & Cute Yellow Buttons -->
+          <ellipse cx="86" cy="95" rx="9" ry="5.5" transform="rotate(14 86 95)" fill="#FFFFFF" stroke="#3B1835" stroke-width="2.2"/>
+          <ellipse cx="110" cy="95" rx="9" ry="5.5" transform="rotate(-14 110 95)" fill="#FFFFFF" stroke="#3B1835" stroke-width="2.2"/>
+          <circle cx="88" cy="111" r="3.4" fill="#FFD94A" stroke="#3B1835" stroke-width="1.6"/>
+          <circle cx="108" cy="111" r="3.4" fill="#FFD94A" stroke="#3B1835" stroke-width="1.6"/>
+
+          <!-- Hello Kitty Cat Ears -->
+          <path d="M56 54 Q52 24 78 37 Z" fill="url(#hkFur)" stroke="#3B1835" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M140 54 Q144 24 118 37 Z" fill="url(#hkFur)" stroke="#3B1835" stroke-width="2.6" stroke-linejoin="round"/>
+
+          <!-- Iconic Wide Oval Hello Kitty Head -->
+          <ellipse cx="98" cy="64" rx="46" ry="36" fill="url(#hkFur)" stroke="#3B1835" stroke-width="2.6"/>
+          <!-- Smooth Ear Joins -->
+          <ellipse cx="69" cy="45" rx="10" ry="6" transform="rotate(-24 69 45)" fill="#FFFFFF"/>
+          <ellipse cx="127" cy="45" rx="10" ry="6" transform="rotate(24 127 45)" fill="#FFFFFF"/>
+
+          <!-- Iconic Bright Pink Bow on Right Ear -->
+          <g transform="rotate(22 126 39)">
+            <ellipse cx="115" cy="39" rx="10.5" ry="8.5" fill="url(#hkBow)" stroke="#3B1835" stroke-width="2.2"/>
+            <ellipse cx="137" cy="39" rx="10.5" ry="8.5" fill="url(#hkBow)" stroke="#3B1835" stroke-width="2.2"/>
+            <ellipse cx="118" cy="39" rx="4" ry="3.5" fill="#FF9AD0"/>
+            <ellipse cx="134" cy="39" rx="4" ry="3.5" fill="#FF9AD0"/>
+            <circle cx="126" cy="39" r="5.5" fill="url(#hkBow)" stroke="#3B1835" stroke-width="2.2"/>
+          </g>
+
+          <!-- Cute Black Oval Eyes + Eye Sparkles -->
+          <ellipse cx="78" cy="67" rx="4" ry="5.5" fill="#2B1026"/>
+          <ellipse cx="118" cy="67" rx="4" ry="5.5" fill="#2B1026"/>
+          <circle cx="76.7" cy="65" r="1.4" fill="#FFFFFF"/>
+          <circle cx="116.7" cy="65" r="1.4" fill="#FFFFFF"/>
+
+          <!-- Golden Yellow Oval Nose -->
+          <ellipse cx="98" cy="74" rx="5.2" ry="3.8" fill="#FFD644" stroke="#3B1835" stroke-width="2"/>
+
+          <!-- Soft Rosy Pink Blush Cheeks -->
+          <ellipse cx="69" cy="75" rx="6.5" ry="3.8" fill="#FF99CC" opacity="0.68"/>
+          <ellipse cx="127" cy="75" rx="6.5" ry="3.8" fill="#FF99CC" opacity="0.68"/>
+
+          <!-- 3 Crisp Whiskers on Each Side -->
+          <g stroke="#3B1835" stroke-width="2.4" stroke-linecap="round">
+            <line x1="59" y1="64" x2="43" y2="61"/>
+            <line x1="57" y1="71" x2="41" y2="71"/>
+            <line x1="60" y1="78" x2="44" y2="82"/>
+            <line x1="137" y1="64" x2="153" y2="61"/>
+            <line x1="139" y1="71" x2="155" y2="71"/>
+            <line x1="136" y1="78" x2="152" y2="82"/>
+          </g>
+        </svg>
+      </div>
+
+      <h2 id="letter-title"></h2>
+      <p id="letter-body"></p>
+      <button class="btn" id="close-letter">Tutup 💖</button>
+    </div>
+  </div>
+
+  <!-- Spider-Man Memory Photo Gallery Modal (Opened by Clicking Spider-Man) -->
+  <div id="gallery-modal">
+    <div class="gallery-box">
+      <div class="gallery-spidey-wrap" aria-hidden="true">
+        <svg class="gallery-spidey" viewBox="0 0 264 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="spAura" cx="50%" cy="54%" r="50%">
+              <stop offset="0%" stop-color="#FF5E8E" stop-opacity="0.48"/>
+              <stop offset="68%" stop-color="#E62436" stop-opacity="0.14"/>
+              <stop offset="100%" stop-color="#E62436" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="spHeadG" cx="38%" cy="32%" r="65%">
+              <stop offset="0%" stop-color="#FF4B5C"/>
+              <stop offset="65%" stop-color="#E22234"/>
+              <stop offset="100%" stop-color="#A61224"/>
+            </radialGradient>
+          </defs>
+
+          <ellipse cx="96" cy="76" rx="68" ry="56" fill="url(#spAura)"/>
+
+          <!-- Speech Bubble -->
+          <g class="kitty-bubble">
+            <rect x="142" y="18" width="114" height="36" rx="18" fill="rgba(255, 240, 248, 0.95)" stroke="#FF6B9D" stroke-width="2"/>
+            <path d="M150 50 L138 60 L161 53 Z" fill="rgba(255, 240, 248, 0.95)" stroke="#FF6B9D" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M151 50 L160 52" stroke="rgba(255, 240, 248, 0.98)" stroke-width="3"/>
+            <text x="199" y="40" text-anchor="middle" fill="#781432" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700">Kenangan Kita 🕸️❤️</text>
+          </g>
+
+          <!-- Floating Hearts -->
+          <path class="floating-heart" d="M24 52 C24 48.5 28.5 47 30.5 50 C32.5 47 37 48.5 37 52 C37 56.5 30.5 60 30.5 60 C30.5 60 24 56.5 24 52 Z" fill="#FF5A92"/>
+          <circle cx="40" cy="30" r="2.2" fill="#FFE6A8"/>
+
+          <!-- Legs & Boots -->
+          <rect x="77" y="108" width="14" height="17" rx="7" fill="#1D5EC4" stroke="#220B18" stroke-width="2.5"/>
+          <rect x="101" y="108" width="14" height="17" rx="7" fill="#1D5EC4" stroke="#220B18" stroke-width="2.5"/>
+          <ellipse cx="83" cy="126" rx="10" ry="6.5" fill="#E62436" stroke="#220B18" stroke-width="2.5"/>
+          <ellipse cx="109" cy="126" rx="10" ry="6.5" fill="#E62436" stroke="#220B18" stroke-width="2.5"/>
+
+          <!-- Left Arm Holding Glowing Heart -->
+          <ellipse cx="64" cy="96" rx="12" ry="7.5" transform="rotate(-20 64 96)" fill="#E62436" stroke="#220B18" stroke-width="2.5"/>
+          <path d="M51 98 C51 92 58 90 61 94.5 C64 90 71 92 71 98 C71 105 61 111 61 111 C61 111 51 105 51 98 Z" fill="#FF589E" stroke="#FFF4FA" stroke-width="1.8"/>
+
+          <!-- Waving Right Arm -->
+          <g class="spidey-wave-arm">
+            <path d="M119 88 C130 80 139 70 142 62 C144 56 137 52 131 56 C124 61 119 71 114 80 Z"
+                  fill="#E62436" stroke="#220B18" stroke-width="2.5" stroke-linejoin="round"/>
+          </g>
+
+          <!-- Chibi Suit Torso -->
+          <rect x="74" y="80" width="44" height="35" rx="16" fill="#1D5EC4" stroke="#220B18" stroke-width="2.5"/>
+          <rect x="82" y="80" width="28" height="26" rx="10" fill="#E62436"/>
+          <rect x="75" y="104" width="42" height="9" rx="4" fill="#E62436"/>
+          <rect x="74" y="80" width="44" height="35" rx="16" fill="none" stroke="#220B18" stroke-width="2.5"/>
+          <ellipse cx="96" cy="94" rx="3.4" ry="4.5" fill="#1D0914"/>
+
+          <!-- Round Chibi Spider-Man Head -->
+          <ellipse cx="96" cy="54" rx="40" ry="36" fill="url(#spHeadG)" stroke="#220B18" stroke-width="2.6"/>
+          <!-- Web Lines -->
+          <path d="M96 19 V89 M64 38 L128 70 M128 38 L64 70 M58 54 H134" stroke="#3B0A14" stroke-width="1.3" opacity="0.45"/>
+          <ellipse cx="96" cy="54" rx="22" ry="19" stroke="#3B0A14" stroke-width="1.2" opacity="0.42" fill="none"/>
+          <!-- Expressive White Spider-Man Eyes -->
+          <path d="M67 49 C76 37 89 41 91 54 C80 63 70 59 67 49 Z" fill="#FFFFFF" stroke="#1D0812" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M125 49 C116 37 103 41 101 54 C112 63 122 59 125 49 Z" fill="#FFFFFF" stroke="#1D0812" stroke-width="2.8" stroke-linejoin="round"/>
+          <!-- Cute Rosy Blush -->
+          <ellipse cx="73" cy="64" rx="5.5" ry="3" fill="#FFA4CC" opacity="0.55"/>
+          <ellipse cx="119" cy="64" rx="5.5" ry="3" fill="#FFA4CC" opacity="0.55"/>
+        </svg>
+      </div>
+
+      <h2 class="gallery-heading">Jejak Cerita Kita</h2>
+
+      <div class="photo-stage" id="photo-stage">
+        <div class="photo-backdrop" id="photo-backdrop"></div>
+        <button class="photo-nav prev" id="prev-photo" type="button" aria-label="Foto sebelumnya">‹</button>
+        <img id="memory-img" src="" alt="Foto kenangan kita" />
+        <button class="photo-nav next" id="next-photo" type="button" aria-label="Foto berikutnya">›</button>
+      </div>
+
+      <div class="memory-title" id="memory-title"></div>
+      <p class="memory-meaning" id="memory-meaning"></p>
+      <div class="gallery-dots" id="gallery-dots"></div>
+
+      <button class="btn" id="close-gallery">Tutup Kenangan 💖</button>
+    </div>
+  </div>
+
+  <audio id="bgm" src="lagu.mp3" loop autoplay preload="auto"></audio>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const CONFIG = {
+      subtitle: "Untuk Ali Sabili — tujuh tahun melewati jarak, layar, bahkan jeda enam bulan yang sempat menguji. Namun sejauh apa pun langkah sempat terhenti, hatiku selalu tahu satu jalan pulang: kamu.",
+      orbitTexts: [
+        "HAPPY ANNIVERSARY 7TH ∞",
+        "ALI SABILI ♥",
+        "7 JANUARI 2027 ✨",
+        "TETAP PULANG KE KAMU ♥",
+        "SEMESTA KITA ∞",
+        "AKU CINTA KAMU ♥",
+        "7 TAHUN CERITA KITA 💕",
+        "SPIDEY ♥ HELLO KITTY",
+        "SELALU KAMU ∞",
+        "RINDU YANG PULANG ✨",
+        "CINTA SELAMANYA ∞",
+        "TERIMA KASIH BERTAHAN ♥",
+        "DUNIA KITA BERDUA ♥",
+        "MENDEKAT KE NYATA ✨",
+        "SAYANGKU ALI SABILI 💕",
+        "ALWAYS YOU ∞",
+        "MY FAVORITE PERSON ♥",
+        "FOREVER & ALWAYS ∞",
+        "RUMAH TERINDAH ♥",
+        "KAMU SEMESTAKU ∞",
+        "LOVE YOU TO THE STARS ✨",
+        "JATUH CINTA LAGI ♥",
+        "TAK PERNAH PADAM ∞",
+        "BERSAMA SELAMANYA ♥"
+      ],
+      letterTitle: "Untuk Kamu, Ali Sabili",
+      letterBody:
+        "Sayangku, Ali Sabili,\n\nMenuju 7 Januari 2027—tujuh tahun bukan waktu yang singkat, apalagi untuk dua hati yang lebih sering saling menjaga lewat layar, suara, dan pesan singkat di tengah jarak.\n\nKita pernah berhenti sejenak selama enam bulan. Ada hening yang terasa panjang, ada rindu yang hanya bisa disimpan sendiri, dan ada hari-hari ketika jarak terasa jauh lebih berat dari biasanya. Tapi justru di tengah jeda itulah aku semakin sadar: dari sekian banyak hal yang datang dan pergi, namamu tetap menjadi rumah yang diam-diam paling selalu aku tuju.\n\nKita seperti Spider-Man dan Hello Kitty di satu semesta yang sama—berbeda warna, berbeda cara, tapi selalu menemukan alasan untuk kembali duduk berdampingan.\n\nTerima kasih sudah bertahan sejauh ini, sudah mau saling mengerti, dan sudah memilih untuk kembali menggenggam cerita kita di tahun ketujuh. Semoga semua rindu yang selama ini hanya hidup di layar, pelan-pelan berubah menjadi temu yang nyata.\n\nHappy Anniversary ke-7, Sayang. Terima kasih sudah selalu pulang. Aku cinta kamu, selalu. ❤️",
+      memories: [
+        {
+          src: "foto/foto1.jpg",
+          title: "Senyum yang Selalu Jadi Alasan Pulang",
+          meaning: "\"Melihat senyum kita berdampingan di foto ini selalu mengingatkanku kenapa tujuh tahun terasa begitu berharga. Meski jarak, layar, dan bahkan jeda enam bulan sempat menguji, tidak pernah ada rasa tenang yang bisa menggantikan saat aku berdiri tepat di sampingmu. Merah di bajumu, hangat di rangkulanmu—dan di sanalah rumahku berada.\""
+        },
+        {
+          src: "foto/foto2.jpg",
+          title: "Pelukan Tempat Segala Lelah Reda",
+          meaning: "\"Di dunia yang sering kali terlalu riuh dan melelahkan, bersandar di bahumu seperti di momen ini adalah cara paling sederhana untuk merasa aman. Tanganmu yang selalu menjaga, dekapmu yang tak pernah banyak kata namun penuh rasa—di situlah aku mengerti bahwa cinta sejati bukan tentang seberapa sempurna kita, melainkan tentang siapa yang selalu memeluk kita tetap utuh.\""
+        },
+        {
+          src: "foto/foto3.jpg",
+          title: "Tawa Sederhana, Cinta Selamanya",
+          meaning: "\"Dari semua hal yang kucintai tentang kita, yang paling kusayang adalah bagaimana kita tak pernah perlu berpura-pura menjadi siapa pun. Bisa bercanda, memasang wajah konyol, dan tertawa lepas seperti dua anak kecil—seperti Spider-Man dan Hello Kitty di semesta kita sendiri. Menuju 7 Januari 2027 dan selamanya, tetaplah jadi teman tertawaku dan tempat pulangku, Ali Sabili. Aku cinta kamu.\""
+        }
+      ],
+      galaxyParticles: 11000,
+      heartParticles: 4800,
+      bgStars: 2600
+    };
+
+    /* ================= TYPEWRITER SUBTITLE ================= */
+    const subEl = document.getElementById("intro-subtitle");
+    let charIdx = 0;
+    let typeWriterStarted = false;
+    function typeWriter() {
+      if (charIdx < CONFIG.subtitle.length) {
+        subEl.textContent += CONFIG.subtitle.charAt(charIdx);
+        charIdx++;
+        setTimeout(typeWriter, 22);
+      }
+    }
+
+    /* ================= STAGE 1: LOVE QUESTION GATE LOGIC ================= */
+    const loveGate = document.getElementById("love-gate");
+    const gateCard = document.getElementById("gate-card");
+    const gateSubtitle = document.getElementById("gate-subtitle");
+    const yesLoveBtn = document.getElementById("yes-love-btn");
+    const noLoveBtn = document.getElementById("no-love-btn");
+    const introCardWrap = document.getElementById("card-wrap");
+    let gatePassed = false;
+    let dodgeCount = 0;
+
+    const dodgeMessages = [
+      "Eits, gak kena! Masa sih gak cinta sama Anisa? ♡",
+      "Hayo mau klik apa tuh? Tombolnya aja gak rela diklik! ✧",
+      "Wlee gak bakal bisa! Kanan, kiri, atas, bawah kabur terus~ ✦",
+      "Udah deh nyerah aja, tombol Cinta Banget udah nunggu tuh ♥",
+      "Percuma dikejar, hati Ali kan emang cuma buat Anisa! ✦ ♡ ✦"
+    ];
+
+    function dodgeNoButton(ev) {
+      if (gatePassed) return;
+      if (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
+      dodgeCount++;
+
+      // Pindahkan tombol ke body/fixed agar bebas menghindar ke kanan, kiri, atas, bawah layar
+      const btnRect = noLoveBtn.getBoundingClientRect();
+      const bw = btnRect.width || 130;
+      const bh = btnRect.height || 46;
+
+      if (!noLoveBtn.classList.contains("escaping")) {
+        noLoveBtn.style.left = `${btnRect.left}px`;
+        noLoveBtn.style.top = `${btnRect.top}px`;
+        noLoveBtn.classList.add("escaping");
+        document.body.appendChild(noLoveBtn);
+        // Trigger reflow supaya transisi lompat pertama langsung halus
+        void noLoveBtn.offsetWidth;
+      }
+
+      const margin = 24;
+      const maxX = Math.max(margin, window.innerWidth - bw - margin);
+      const maxY = Math.max(margin, window.innerHeight - bh - margin);
+      const yesRect = yesLoveBtn.getBoundingClientRect();
+      const pointerX = ev && ev.clientX ? ev.clientX : (ev && ev.touches && ev.touches[0] ? ev.touches[0].clientX : btnRect.left + bw / 2);
+      const pointerY = ev && ev.clientY ? ev.clientY : (ev && ev.touches && ev.touches[0] ? ev.touches[0].clientY : btnRect.top + bh / 2);
+
+      // Cari posisi acak baru di segala arah (kanan/kiri/atas/bawah) yang jauh dari kursor & tombol Cinta Banget
+      let nextX = margin;
+      let nextY = margin;
+      let bestScore = -1;
+      for (let attempt = 0; attempt < 28; attempt++) {
+        const cx = margin + Math.random() * (maxX - margin);
+        const cy = margin + Math.random() * (maxY - margin);
+
+        // Hindari tumpang tindih dengan tombol "Cinta Banget!" dan bar musik kanan atas
+        const overlapsYes =
+          cx < yesRect.right + 18 && cx + bw > yesRect.left - 18 &&
+          cy < yesRect.bottom + 18 && cy + bh > yesRect.top - 18;
+        const overlapsMusic = cx + bw > window.innerWidth - 260 && cy < 72;
+        if (overlapsYes || overlapsMusic) continue;
+
+        const distCursor = Math.hypot(cx + bw / 2 - pointerX, cy + bh / 2 - pointerY);
+        const distPrev = Math.hypot(cx - btnRect.left, cy - btnRect.top);
+        const score = Math.min(distCursor, 560) * 1.4 + Math.min(distPrev, 420);
+        if (score > bestScore) {
+          bestScore = score;
+          nextX = cx;
+          nextY = cy;
+        }
+      }
+
+      noLoveBtn.style.left = `${nextX}px`;
+      noLoveBtn.style.top = `${nextY}px`;
+      noLoveBtn.style.transform = `rotate(${(Math.random() - 0.5) * 24}deg)`;
+
+      // Perbarui pesan usil & besarkan tombol "Cinta Banget!" perlahan
+      gateSubtitle.textContent = dodgeMessages[Math.min(dodgeCount - 1, dodgeMessages.length - 1)];
+      const yesScale = Math.min(1 + dodgeCount * 0.055, 1.24);
+      yesLoveBtn.style.transform = `scale(${yesScale})`;
+    }
+
+    noLoveBtn.addEventListener("pointerenter", dodgeNoButton);
+    noLoveBtn.addEventListener("mouseenter", dodgeNoButton);
+    noLoveBtn.addEventListener("pointerdown", dodgeNoButton);
+    noLoveBtn.addEventListener("touchstart", dodgeNoButton, { passive: false });
+    noLoveBtn.addEventListener("click", dodgeNoButton);
+    noLoveBtn.addEventListener("focus", dodgeNoButton);
+
+    // Deteksi radar jarak 135px sejak gerakan pertama agar langsung kabur secepat kilat sebelum tersentuh!
+    let lastDodgeTime = 0;
+    window.addEventListener("pointermove", (e) => {
+      if (gatePassed) return;
+      const now = performance.now();
+      if (now - lastDodgeTime < 45) return;
+      const r = noLoveBtn.getBoundingClientRect();
+      const dist = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+      if (dist < 135) {
+        lastDodgeTime = now;
+        dodgeNoButton(e);
+      }
+    });
+
+    yesLoveBtn.addEventListener("click", () => {
+      if (gatePassed) return;
+      gatePassed = true;
+      // Percikan hati meriah dari tombol Cinta Banget!
+      const yr = yesLoveBtn.getBoundingClientRect();
+      for (let k = 0; k < 22; k++) {
+        cursorTrail.push({
+          x: yr.left + yr.width / 2 + (Math.random() - 0.5) * 80,
+          y: yr.top + yr.height / 2 + (Math.random() - 0.5) * 40,
+          vx: (Math.random() - 0.5) * 3.8,
+          vy: -1.4 - Math.random() * 2.8,
+          size: 6 + Math.random() * 7,
+          isHeart: true,
+          color: k % 2 === 0 ? "#ff66b2" : "#ffe2b0",
+          life: 1.25
+        });
+      }
+
+      loveGate.classList.add("passed");
+      noLoveBtn.classList.add("hidden-no");
+      introCardWrap.classList.remove("awaiting-gate");
+      startMusic();
+
+      if (!typeWriterStarted) {
+        typeWriterStarted = true;
+        setTimeout(typeWriter, 380);
+      }
+    });
+
+    document.getElementById("letter-title").textContent = CONFIG.letterTitle;
+    document.getElementById("letter-body").textContent = CONFIG.letterBody;
+
+    /* ================= LIVE COUNTDOWN MENUJU 7 JANUARI 2027 ================= */
+    const cdEl = document.getElementById("anniv-countdown");
+    const targetAnnivTime = new Date("2027-01-07T00:00:00+07:00").getTime();
+    function updateCountdown() {
+      const diff = targetAnnivTime - Date.now();
+      if (diff <= 0) {
+        cdEl.innerHTML = `<span class="cd-celebrate">✨ Hari Ini — Selamat Anniversary ke-7, Sayang! ✨</span>`;
+        return;
+      }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      const pad = (n) => String(n).padStart(2, "0");
+      cdEl.innerHTML = `
+        <span class="cd-unit"><span class="cd-val">${pad(d)}</span><span class="cd-lbl">Hari</span></span>
+        <span class="cd-sep">:</span>
+        <span class="cd-unit"><span class="cd-val">${pad(h)}</span><span class="cd-lbl">Jam</span></span>
+        <span class="cd-sep">:</span>
+        <span class="cd-unit"><span class="cd-val">${pad(m)}</span><span class="cd-lbl">Menit</span></span>
+        <span class="cd-sep">:</span>
+        <span class="cd-unit"><span class="cd-val">${pad(s)}</span><span class="cd-lbl">Detik</span></span>
+      `;
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    /* =====================================================================
+       INTRO COSMIC SKY + AURORA + FLOATING HEARTS + FAIRY-DUST HEART + CURSOR TRAIL
+    ===================================================================== */
+    const skyCanvas = document.getElementById("intro-sky");
+    const sctx = skyCanvas.getContext("2d");
+    const introCard = document.getElementById("intro-card");
+    const cardTilt = document.getElementById("card-tilt");
+    let skyW = window.innerWidth;
+    let skyH = window.innerHeight;
+    let skyActive = true;
+
+    const bgStars2D = [];
+    const skySparkles = [];
+    const heartDust = [];
+    const heartSparkles = [];
+    const heartEmbers = [];
+    const ambientFloaters = [];
+    const cursorTrail = [];
+    const shootingStars = [];
+
+    // Subtle 3D tilt + specular sheen + fairy-dust cursor trail on intro screen
+    let lastTrailTime = 0;
+    function spawnCursorSparkle(x, y) {
+      const now = performance.now();
+      if (now - lastTrailTime < 28) return;
+      lastTrailTime = now;
+      cursorTrail.push({
+        x: x + (Math.random() - 0.5) * 8,
+        y: y + (Math.random() - 0.5) * 8,
+        vx: (Math.random() - 0.5) * 0.6,
+        vy: -0.55 - Math.random() * 0.75,
+        size: 3.5 + Math.random() * 5,
+        isHeart: Math.random() < 0.35,
+        color: Math.random() > 0.4 ? "#ffe4b5" : "#ff8fd0",
+        life: 1
+      });
+      if (cursorTrail.length > 60) cursorTrail.shift();
+    }
+
+    document.getElementById("intro").addEventListener("pointermove", (e) => {
+      if (!skyActive) return;
+      spawnCursorSparkle(e.clientX, e.clientY);
+      const rect = introCard.getBoundingClientRect();
+      if (rect.width > 0) {
+        const mx = ((e.clientX - rect.left) / rect.width) * 100;
+        const my = ((e.clientY - rect.top) / rect.height) * 100;
+        introCard.style.setProperty("--mx", `${Math.max(-20, Math.min(120, mx))}%`);
+        introCard.style.setProperty("--my", `${Math.max(-20, Math.min(120, my))}%`);
+      }
+      const nx = (e.clientX / Math.max(1, skyW) - 0.5) * 2;
+      const ny = (e.clientY / Math.max(1, skyH) - 0.5) * 2;
+      cardTilt.style.transform = `perspective(1100px) rotateY(${nx * 4.5}deg) rotateX(${-ny * 3.8}deg)`;
+    });
+
+    document.getElementById("intro").addEventListener("pointerleave", () => {
+      cardTilt.style.transform = "perspective(1100px) rotateY(0deg) rotateX(0deg)";
+    });
+
+    // Constellations inspired by the reference layout (bottom-left & upper-right)
+    const CONSTELLATIONS = [
+      {
+        // Lower-left dipper / romantic constellation
+        nodes: [
+          [0.145, 0.72], [0.175, 0.745], [0.195, 0.79], [0.225, 0.76],
+          [0.245, 0.815], [0.205, 0.85], [0.165, 0.835], [0.268, 0.852]
+        ],
+        edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,2],[4,7]]
+      },
+      {
+        // Upper-right graceful constellation
+        nodes: [
+          [0.77, 0.24], [0.805, 0.28], [0.85, 0.22], [0.82, 0.345],
+          [0.785, 0.39], [0.845, 0.41], [0.765, 0.485], [0.815, 0.505], [0.875, 0.465]
+        ],
+        edges: [[0,1],[1,2],[1,3],[3,4],[3,5],[4,6],[4,7],[5,7],[5,8]]
+      },
+      {
+        // Subtle far upper-left star cluster
+        nodes: [
+          [0.06, 0.20], [0.095, 0.235], [0.12, 0.19], [0.085, 0.29]
+        ],
+        edges: [[0,1],[1,2],[1,3]]
+      }
+    ];
+
+    function heartPoint(t) {
+      const x = 16 * Math.pow(Math.sin(t), 3) * 1.16;
+      const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * 0.96;
+      return { x, y };
+    }
+
+    function initSkyEntities() {
+      bgStars2D.length = 0;
+      skySparkles.length = 0;
+      heartDust.length = 0;
+      heartSparkles.length = 0;
+      shootingStars.length = 0;
+
+      const starColors = ["#ffffff", "#ffe8f5", "#ffdfb5", "#d9c6ff", "#ffd0ea"];
+      for (let i = 0; i < 260; i++) {
+        bgStars2D.push({
+          x: Math.random(),
+          y: Math.random(),
+          r: 0.45 + Math.pow(Math.random(), 2.2) * 1.9,
+          color: starColors[Math.floor(Math.random() * starColors.length)],
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.7 + Math.random() * 2.1,
+          baseAlpha: 0.25 + Math.random() * 0.65
+        });
+      }
+
+      for (let i = 0; i < 24; i++) {
+        // Place ambient sparkles mostly outside the central card text box
+        let sx = Math.random();
+        let sy = Math.random();
+        if (sx > 0.34 && sx < 0.66 && sy > 0.34 && sy < 0.72) {
+          sx = Math.random() < 0.5 ? Math.random() * 0.28 : 0.72 + Math.random() * 0.28;
+        }
+        skySparkles.push({
+          x: sx,
+          y: sy,
+          size: 4 + Math.random() * 6.5,
+          color: Math.random() > 0.45 ? "#fff4dc" : "#ffd6ef",
+          phase: Math.random() * Math.PI * 2,
+          speed: 1.0 + Math.random() * 1.8
+        });
+      }
+
+      // Cosmic Stardust along the giant glowing Heart (1,350 lush varied fairy-dust grains!)
+      heartEmbers.length = 0;
+      ambientFloaters.length = 0;
+      const dustColors = [
+        [255, 232, 175], // champagne gold
+        [255, 198, 155], // warm peach gold
+        [255, 128, 196], // radiant rose pink
+        [255, 245, 252], // diamond white
+        [208, 140, 255]  // soft cosmic violet
+      ];
+      for (let i = 0; i < 1350; i++) {
+        const t = Math.random() * Math.PI * 2;
+        const spread = (Math.random() + Math.random() + Math.random() - 1.5) * 2.35;
+        const tangential = (Math.random() - 0.5) * 0.08;
+        const col = dustColors[Math.floor(Math.random() * dustColors.length)];
+        heartDust.push({
+          t,
+          spread,
+          tangential,
+          r: 0.65 + Math.pow(Math.random(), 2.2) * 3.5,
+          col,
+          alpha: 0.28 + Math.random() * 0.72,
+          phase: Math.random() * Math.PI * 2,
+          speed: 1.1 + Math.random() * 2.8,
+          drift: (Math.random() - 0.5) * 0.055
+        });
+      }
+
+      // Organic varied 4-point diamond stars (mix of delicate glints + select hero focal stars)
+      for (let i = 0; i < 42; i++) {
+        const isHero = i % 4 === 0;
+        const t = Math.random() * Math.PI * 2;
+        heartSparkles.push({
+          t,
+          offset: (Math.random() - 0.5) * 2.1,
+          size: isHero ? (8.5 + Math.random() * 7.5) : (3.5 + Math.random() * 4.5),
+          color: Math.random() > 0.35 ? "#fff2cf" : "#ffd8f0",
+          phase: Math.random() * Math.PI * 2,
+          speed: 1.2 + Math.random() * 2.4
+        });
+      }
+
+      // Warm golden-pink embers gently floating upward from the Cosmic Heart
+      for (let i = 0; i < 58; i++) {
+        heartEmbers.push({
+          t: Math.random() * Math.PI * 2,
+          life: Math.random(),
+          speed: 0.09 + Math.random() * 0.14,
+          sway: (Math.random() - 0.5) * 26,
+          r: 1.2 + Math.random() * 2.2,
+          color: Math.random() > 0.45 ? "rgba(255, 224, 168," : "rgba(255, 134, 204,"
+        });
+      }
+
+      // Floating Ambient Bokeh Orbs & Tiny Dreamy Hearts drifting across the sky
+      for (let i = 0; i < 34; i++) {
+        ambientFloaters.push({
+          x: Math.random(),
+          y: Math.random(),
+          vy: 0.012 + Math.random() * 0.022,
+          swayAmp: 0.008 + Math.random() * 0.014,
+          phase: Math.random() * Math.PI * 2,
+          size: 3.5 + Math.random() * 8.5,
+          isHeart: i % 3 === 0,
+          alpha: 0.16 + Math.random() * 0.34,
+          color: i % 2 === 0 ? "#ff92cf" : "#ffe2b2"
+        });
+      }
+
+      // Shooting stars (upper-left & lower-right, matching screenshot feel)
+      shootingStars.push(
+        { x: 0.25, y: 0.14, vx: -0.0028, vy: 0.0017, len: 135, delay: 0.2, period: 5.2 },
+        { x: 0.90, y: 0.69, vx: -0.0026, vy: 0.0016, len: 120, delay: 2.3, period: 5.8 },
+        { x: 0.76, y: 0.12, vx: -0.0031, vy: 0.0019, len: 150, delay: 4.1, period: 6.4 }
+      );
+    }
+
+    function resizeSky() {
+      skyW = window.innerWidth;
+      skyH = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      skyCanvas.width = Math.floor(skyW * dpr);
+      skyCanvas.height = Math.floor(skyH * dpr);
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawFourPointStar(ctx, x, y, size, color, alpha) {
+      if (alpha <= 0.02) return;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.globalAlpha = alpha;
+
+      // Soft radial core glow
+      const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, size * 1.25);
+      glow.addColorStop(0, color);
+      glow.addColorStop(0.35, "rgba(255, 195, 225, 0.45)");
+      glow.addColorStop(1, "rgba(255, 120, 190, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, size * 1.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Crisp 4-point sparkle cross
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      const inner = size * 0.16;
+      ctx.moveTo(0, -size);
+      ctx.quadraticCurveTo(inner * 0.6, -inner * 0.6, size, 0);
+      ctx.quadraticCurveTo(inner * 0.6, inner * 0.6, 0, size);
+      ctx.quadraticCurveTo(-inner * 0.6, inner * 0.6, -size, 0);
+      ctx.quadraticCurveTo(-inner * 0.6, -inner * 0.6, 0, -size);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawSky(nowMs) {
+      if (!skyActive) return;
+      requestAnimationFrame(drawSky);
+
+      const t = nowMs * 0.001;
+      sctx.clearRect(0, 0, skyW, skyH);
+
+      // 1. Deep Cosmic Space Gradient Backdrop
+      const bgGrad = sctx.createRadialGradient(
+        skyW * 0.5, skyH * 0.48, skyW * 0.04,
+        skyW * 0.5, skyH * 0.5, Math.max(skyW, skyH) * 0.78
+      );
+      bgGrad.addColorStop(0, "#2a0e42");
+      bgGrad.addColorStop(0.34, "#1b0830");
+      bgGrad.addColorStop(0.7, "#0f051e");
+      bgGrad.addColorStop(1, "#070210");
+      sctx.fillStyle = bgGrad;
+      sctx.fillRect(0, 0, skyW, skyH);
+
+      // 2. Dreamy Aurora Veil & Nebula Clouds (Magenta, Rose, Lavender, Champagne Gold)
+      sctx.save();
+      sctx.globalCompositeOperation = "lighter";
+      const nebulae = [
+        { x: skyW * 0.22, y: skyH * 0.78, r: Math.max(skyW, skyH) * 0.36, c1: "rgba(154, 58, 196, 0.24)", c2: "rgba(74, 20, 118, 0)" },
+        { x: skyW * 0.78, y: skyH * 0.38, r: Math.max(skyW, skyH) * 0.38, c1: "rgba(196, 66, 178, 0.22)", c2: "rgba(60, 16, 102, 0)" },
+        { x: skyW * 0.50, y: skyH * 0.48, r: Math.max(skyW, skyH) * 0.42, c1: "rgba(255, 96, 178, 0.16)", c2: "rgba(120, 32, 130, 0)" },
+        { x: skyW * 0.32, y: skyH * 0.22, r: Math.max(skyW, skyH) * 0.28, c1: "rgba(255, 198, 152, 0.10)", c2: "rgba(40, 12, 80, 0)" },
+        { x: skyW * 0.72, y: skyH * 0.78, r: Math.max(skyW, skyH) * 0.28, c1: "rgba(128, 66, 214, 0.16)", c2: "rgba(40, 12, 80, 0)" }
+      ];
+      for (let i = 0; i < nebulae.length; i++) {
+        const n = nebulae[i];
+        const dx = Math.sin(t * 0.26 + i * 1.7) * 20;
+        const dy = Math.cos(t * 0.21 + i * 1.3) * 14;
+        const g = sctx.createRadialGradient(n.x + dx, n.y + dy, 0, n.x + dx, n.y + dy, n.r);
+        g.addColorStop(0, n.c1);
+        g.addColorStop(1, n.c2);
+        sctx.fillStyle = g;
+        sctx.fillRect(0, 0, skyW, skyH);
+      }
+
+      // Soft Undulating Cosmic Aurora Ribbon across upper sky
+      const auroraGrad = sctx.createLinearGradient(0, skyH * 0.05, skyW, skyH * 0.35);
+      auroraGrad.addColorStop(0, "rgba(140, 62, 224, 0)");
+      auroraGrad.addColorStop(0.28, "rgba(255, 104, 186, 0.09)");
+      auroraGrad.addColorStop(0.55, "rgba(255, 206, 166, 0.08)");
+      auroraGrad.addColorStop(0.82, "rgba(168, 76, 232, 0.09)");
+      auroraGrad.addColorStop(1, "rgba(140, 62, 224, 0)");
+      sctx.fillStyle = auroraGrad;
+      sctx.beginPath();
+      sctx.moveTo(0, skyH * 0.14);
+      for (let x = 0; x <= skyW; x += 60) {
+        const wave = Math.sin(x * 0.0045 + t * 0.45) * 32 + Math.cos(x * 0.0028 - t * 0.32) * 18;
+        sctx.lineTo(x, skyH * 0.16 + wave);
+      }
+      sctx.lineTo(skyW, skyH * 0.38);
+      sctx.lineTo(0, skyH * 0.34);
+      sctx.closePath();
+      sctx.fill();
+      sctx.restore();
+
+      // 3. Twinkling Background Starfield
+      for (let i = 0; i < bgStars2D.length; i++) {
+        const s = bgStars2D[i];
+        const tw = 0.55 + 0.45 * Math.sin(t * s.speed + s.phase);
+        sctx.globalAlpha = s.baseAlpha * tw;
+        sctx.fillStyle = s.color;
+        sctx.beginPath();
+        sctx.arc(s.x * skyW, s.y * skyH, s.r, 0, Math.PI * 2);
+        sctx.fill();
+      }
+      sctx.globalAlpha = 1;
+
+      // 4. Constellations (Soft Glowing Lines & Star Nodes)
+      sctx.save();
+      for (const c of CONSTELLATIONS) {
+        sctx.strokeStyle = "rgba(226, 198, 255, 0.23)";
+        sctx.lineWidth = 1;
+        sctx.beginPath();
+        for (const [a, b] of c.edges) {
+          const na = c.nodes[a];
+          const nb = c.nodes[b];
+          sctx.moveTo(na[0] * skyW, na[1] * skyH);
+          sctx.lineTo(nb[0] * skyW, nb[1] * skyH);
+        }
+        sctx.stroke();
+
+        for (let i = 0; i < c.nodes.length; i++) {
+          const [nx, ny] = c.nodes[i];
+          const px = nx * skyW;
+          const py = ny * skyH;
+          const glowAlpha = 0.55 + 0.35 * Math.sin(t * 1.6 + i * 1.1);
+          const cg = sctx.createRadialGradient(px, py, 0, px, py, 8);
+          cg.addColorStop(0, `rgba(255, 240, 255, ${glowAlpha})`);
+          cg.addColorStop(0.45, `rgba(218, 175, 255, ${glowAlpha * 0.45})`);
+          cg.addColorStop(1, "rgba(180, 120, 255, 0)");
+          sctx.fillStyle = cg;
+          sctx.beginPath();
+          sctx.arc(px, py, 8, 0, Math.PI * 2);
+          sctx.fill();
+
+          sctx.fillStyle = "#fff8ff";
+          sctx.beginPath();
+          sctx.arc(px, py, 1.8, 0, Math.PI * 2);
+          sctx.fill();
+        }
+      }
+      sctx.restore();
+
+      // 5. Ambient 4-Point Sky Sparkles
+      for (const sp of skySparkles) {
+        const pulse = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * sp.speed + sp.phase));
+        drawFourPointStar(sctx, sp.x * skyW, sp.y * skyH, sp.size * (0.8 + 0.35 * pulse), sp.color, pulse * 0.85);
+      }
+
+      // 6. Shooting Stars
+      sctx.save();
+      sctx.globalCompositeOperation = "lighter";
+      for (const st of shootingStars) {
+        const cycle = (t + st.delay) % st.period;
+        const dur = 1.25;
+        if (cycle < dur) {
+          const p = cycle / dur;
+          const fade = Math.sin(p * Math.PI);
+          const dist = p * Math.min(skyW, skyH) * 0.42;
+          const angle = Math.atan2(st.vy, st.vx);
+          const hx = st.x * skyW + Math.cos(angle) * dist;
+          const hy = st.y * skyH + Math.sin(angle) * dist;
+          const tx = hx - Math.cos(angle) * st.len;
+          const ty = hy - Math.sin(angle) * st.len;
+
+          const grad = sctx.createLinearGradient(hx, hy, tx, ty);
+          grad.addColorStop(0, `rgba(255, 250, 242, ${fade * 0.95})`);
+          grad.addColorStop(0.28, `rgba(255, 212, 186, ${fade * 0.65})`);
+          grad.addColorStop(0.65, `rgba(255, 118, 190, ${fade * 0.25})`);
+          grad.addColorStop(1, "rgba(255, 90, 160, 0)");
+
+          sctx.strokeStyle = grad;
+          sctx.lineWidth = 2.2;
+          sctx.lineCap = "round";
+          sctx.beginPath();
+          sctx.moveTo(hx, hy);
+          sctx.lineTo(tx, ty);
+          sctx.stroke();
+
+          // Luminous meteor head
+          const hg = sctx.createRadialGradient(hx, hy, 0, hx, hy, 10);
+          hg.addColorStop(0, `rgba(255, 255, 255, ${fade})`);
+          hg.addColorStop(0.4, `rgba(255, 224, 188, ${fade * 0.65})`);
+          hg.addColorStop(1, "rgba(255, 120, 190, 0)");
+          sctx.fillStyle = hg;
+          sctx.beginPath();
+          sctx.arc(hx, hy, 10, 0, Math.PI * 2);
+          sctx.fill();
+        }
+      }
+      sctx.restore();
+
+      // 7. HERO CENTERPIECE: GIANT GLOWING COSMIC SPARKLE HEART FRAMING THE ACTIVE CARD
+      const activeRect = (!gatePassed && gateCard)
+        ? gateCard.getBoundingClientRect()
+        : introCard.getBoundingClientRect();
+      const cx = activeRect.width > 0 ? activeRect.left + activeRect.width * 0.5 : skyW * 0.5;
+      const cy = activeRect.height > 0 ? activeRect.top + activeRect.height * 0.36 : skyH * 0.48;
+
+      // Scale generously so the glowing heart wraps symmetrically around the card & bunny without clipping
+      const baseScale = Math.min(
+        Math.max(activeRect.width * 0.049, 12.5),
+        skyW * 0.025,
+        skyH * 0.0285
+      );
+      const heartbeat = 1 + Math.sin(t * 2.0) * 0.014 + Math.sin(t * 4.0) * 0.005;
+      const hs = baseScale * heartbeat;
+
+      sctx.save();
+      sctx.globalCompositeOperation = "lighter";
+
+      // 7a. Soft Cosmic Nebula Halo Puffs along Heart Curve
+      const puffCount = 72;
+      for (let i = 0; i < puffCount; i++) {
+        const a = (i / puffCount) * Math.PI * 2;
+        const hp = heartPoint(a);
+        const px = cx + hp.x * hs;
+        const py = cy + hp.y * hs;
+        const puffR = hs * (2.6 + 0.55 * Math.sin(a * 3 + t * 0.9));
+
+        const pg = sctx.createRadialGradient(px, py, 0, px, py, puffR);
+        if (i % 3 === 0) {
+          pg.addColorStop(0, "rgba(255, 212, 165, 0.065)");
+          pg.addColorStop(0.45, "rgba(255, 110, 185, 0.042)");
+          pg.addColorStop(1, "rgba(140, 40, 180, 0)");
+        } else {
+          pg.addColorStop(0, "rgba(255, 132, 206, 0.068)");
+          pg.addColorStop(0.5, "rgba(182, 72, 224, 0.038)");
+          pg.addColorStop(1, "rgba(90, 20, 140, 0)");
+        }
+        sctx.fillStyle = pg;
+        sctx.beginPath();
+        sctx.arc(px, py, puffR, 0, Math.PI * 2);
+        sctx.fill();
+      }
+
+      // 7b. Luminous Flowing Energy Ribbons along Heart Silhouette
+      const drawRibbon = (scaleMul, lineW, color, blurAmt) => {
+        sctx.save();
+        sctx.beginPath();
+        for (let i = 0; i <= 140; i++) {
+          const a = (i / 140) * Math.PI * 2;
+          const hp = heartPoint(a);
+          const wobble = 1 + Math.sin(a * 5 + t * 1.1) * 0.008;
+          const px = cx + hp.x * hs * scaleMul * wobble;
+          const py = cy + hp.y * hs * scaleMul * wobble;
+          if (i === 0) sctx.moveTo(px, py);
+          else sctx.lineTo(px, py);
+        }
+        sctx.closePath();
+        sctx.strokeStyle = color;
+        sctx.lineWidth = lineW;
+        sctx.shadowColor = color;
+        sctx.shadowBlur = blurAmt;
+        sctx.stroke();
+        sctx.restore();
+      };
+
+      drawRibbon(1.01, 10.0, "rgba(255, 92, 180, 0.14)", 30);
+      drawRibbon(1.0, 3.8, "rgba(255, 210, 178, 0.26)", 18);
+      drawRibbon(0.996, 1.3, "rgba(255, 245, 250, 0.32)", 10);
+
+      // 7c. Shimmering Golden-Pink Cosmic Stardust Swarm
+      for (let i = 0; i < heartDust.length; i++) {
+        const d = heartDust[i];
+        const a = d.t + t * d.drift;
+        const hp = heartPoint(a);
+        const len = Math.hypot(hp.x, hp.y) || 1;
+        const nx = hp.x / len;
+        const ny = hp.y / len;
+        const radialOffset = d.spread * hs * 0.85;
+        const px = cx + hp.x * hs + nx * radialOffset + Math.cos(t * 0.8 + d.phase) * 2.2;
+        const py = cy + hp.y * hs + ny * radialOffset + Math.sin(t * 0.8 + d.phase) * 2.2;
+
+        const tw = 0.45 + 0.55 * Math.sin(t * d.speed + d.phase);
+        const alpha = d.alpha * tw;
+        const [r, g, b] = d.col;
+
+        // Soft bokeh halo for bigger dust grains
+        if (d.r > 2.0) {
+          const bg = sctx.createRadialGradient(px, py, 0, px, py, d.r * 3.1);
+          bg.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${alpha * 0.85})`);
+          bg.addColorStop(0.5, `rgba(${r}, ${g}, ${b}, ${alpha * 0.25})`);
+          bg.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+          sctx.fillStyle = bg;
+          sctx.beginPath();
+          sctx.arc(px, py, d.r * 3.1, 0, Math.PI * 2);
+          sctx.fill();
+        } else {
+          sctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+          sctx.beginPath();
+          sctx.arc(px, py, d.r, 0, Math.PI * 2);
+          sctx.fill();
+        }
+      }
+
+      // 7d. Twinkling 4-Point Diamond Sparkles along the Heart Rim
+      for (let i = 0; i < heartSparkles.length; i++) {
+        const sp = heartSparkles[i];
+        const hp = heartPoint(sp.t);
+        const len = Math.hypot(hp.x, hp.y) || 1;
+        const px = cx + hp.x * hs + (hp.x / len) * sp.offset * hs * 0.7;
+        const py = cy + hp.y * hs + (hp.y / len) * sp.offset * hs * 0.7;
+        const tw = 0.28 + 0.72 * (0.5 + 0.5 * Math.sin(t * sp.speed + sp.phase));
+        drawFourPointStar(sctx, px, py, sp.size * (0.68 + 0.42 * tw), sp.color, tw * 0.92);
+      }
+
+      // 7e. Rising Golden-Pink Embers Floating Upward from the Cosmic Heart
+      for (let i = 0; i < heartEmbers.length; i++) {
+        const em = heartEmbers[i];
+        const life = (em.life + t * em.speed) % 1;
+        const hp = heartPoint(em.t);
+        const px = cx + hp.x * hs + Math.sin(life * Math.PI * 2 + i) * em.sway;
+        const py = cy + hp.y * hs - life * 72;
+        const alpha = Math.sin(life * Math.PI) * 0.78;
+        const eg = sctx.createRadialGradient(px, py, 0, px, py, em.r * 3.2);
+        eg.addColorStop(0, `${em.color} ${alpha})`);
+        eg.addColorStop(1, `${em.color} 0)`);
+        sctx.fillStyle = eg;
+        sctx.beginPath();
+        sctx.arc(px, py, em.r * 3.2, 0, Math.PI * 2);
+        sctx.fill();
+      }
+
+      // 8. Floating Translucent Bokeh Orbs & Tiny Pink Hearts across the Night Sky
+      for (let i = 0; i < ambientFloaters.length; i++) {
+        const fl = ambientFloaters[i];
+        const fy = ((fl.y - t * fl.vy) % 1 + 1) % 1;
+        const fx = fl.x + Math.sin(t * 0.8 + fl.phase) * fl.swayAmp;
+        const px = fx * skyW;
+        const py = fy * skyH;
+        const a = fl.alpha * (0.6 + 0.4 * Math.sin(t * 1.6 + fl.phase));
+        sctx.save();
+        sctx.globalAlpha = a;
+        if (fl.isHeart) {
+          sctx.translate(px, py);
+          sctx.fillStyle = fl.color;
+          const sz = fl.size * 0.55;
+          sctx.beginPath();
+          sctx.moveTo(0, sz * 0.7);
+          sctx.bezierCurveTo(-sz, 0, -sz * 1.05, -sz * 0.75, -sz * 0.45, -sz * 0.9);
+          sctx.bezierCurveTo(-sz * 0.12, -sz, 0, -sz * 0.6, 0, -sz * 0.4);
+          sctx.bezierCurveTo(0, -sz * 0.6, sz * 0.12, -sz, sz * 0.45, -sz * 0.9);
+          sctx.bezierCurveTo(sz * 1.05, -sz * 0.75, sz, 0, 0, sz * 0.7);
+          sctx.closePath();
+          sctx.fill();
+        } else {
+          const og = sctx.createRadialGradient(px, py, 0, px, py, fl.size);
+          og.addColorStop(0, fl.color);
+          og.addColorStop(1, "rgba(255, 130, 200, 0)");
+          sctx.fillStyle = og;
+          sctx.beginPath();
+          sctx.arc(px, py, fl.size, 0, Math.PI * 2);
+          sctx.fill();
+        }
+        sctx.restore();
+      }
+
+      // 9. Magic Interactive Cursor Fairy-Dust & Mini-Heart Trail
+      for (let i = cursorTrail.length - 1; i >= 0; i--) {
+        const cp = cursorTrail[i];
+        cp.x += cp.vx;
+        cp.y += cp.vy;
+        cp.life -= 0.026;
+        if (cp.life <= 0) {
+          cursorTrail.splice(i, 1);
+          continue;
+        }
+        if (cp.isHeart) {
+          sctx.save();
+          sctx.translate(cp.x, cp.y);
+          sctx.globalAlpha = cp.life * 0.9;
+          sctx.fillStyle = cp.color;
+          const sz = cp.size * 0.8 * cp.life;
+          sctx.beginPath();
+          sctx.moveTo(0, sz * 0.7);
+          sctx.bezierCurveTo(-sz, 0, -sz, -sz * 0.8, -sz * 0.45, -sz * 0.9);
+          sctx.bezierCurveTo(-sz * 0.1, -sz, 0, -sz * 0.6, 0, -sz * 0.4);
+          sctx.bezierCurveTo(0, -sz * 0.6, sz * 0.1, -sz, sz * 0.45, -sz * 0.9);
+          sctx.bezierCurveTo(sz, -sz * 0.8, sz, 0, 0, sz * 0.7);
+          sctx.closePath();
+          sctx.fill();
+          sctx.restore();
+        } else {
+          drawFourPointStar(sctx, cp.x, cp.y, cp.size * cp.life, cp.color, cp.life * 0.95);
+        }
+      }
+
+      sctx.restore();
+    }
+
+    initSkyEntities();
+    resizeSky();
+    requestAnimationFrame(drawSky);
+
+    /* =====================================================================
+       3D INTERACTIVE UNIVERSE OF LOVE (VORTEX + HEART + 3D TEXTS + SPIDEY & KITTY)
+    ===================================================================== */
+    function createGlowTexture() {
+      const c = document.createElement("canvas");
+      c.width = 64;
+      c.height = 64;
+      const ctx = c.getContext("2d");
+      const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, "rgba(255, 255, 255, 1)");
+      g.addColorStop(0.28, "rgba(255, 226, 245, 0.88)");
+      g.addColorStop(0.6, "rgba(255, 92, 178, 0.28)");
+      g.addColorStop(1, "rgba(255, 45, 145, 0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(c);
+    }
+
+    // Glowing Vortex Accretion Disk Texture (Black Hole Center + Luminous Pink Swirls)
+    function createVortexDiskTexture() {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext("2d");
+      const cx = 256, cy = 256;
+
+      // Soft magenta outer swirl glow
+      const outer = ctx.createRadialGradient(cx, cy, 34, cx, cy, 248);
+      outer.addColorStop(0, "rgba(0, 0, 0, 1)");
+      outer.addColorStop(0.11, "rgba(8, 2, 14, 1)");
+      outer.addColorStop(0.15, "rgba(255, 242, 250, 0.96)");
+      outer.addColorStop(0.20, "rgba(255, 96, 178, 0.78)");
+      outer.addColorStop(0.36, "rgba(218, 36, 128, 0.42)");
+      outer.addColorStop(0.58, "rgba(135, 18, 108, 0.20)");
+      outer.addColorStop(0.82, "rgba(72, 10, 74, 0.08)");
+      outer.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = outer;
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Luminous spiral energy rings
+      ctx.save();
+      ctx.translate(cx, cy);
+      for (let arm = 0; arm < 5; arm++) {
+        const baseA = (arm / 5) * Math.PI * 2;
+        ctx.beginPath();
+        for (let step = 0; step < 90; step++) {
+          const p = step / 90;
+          const r = 38 + p * 200;
+          const a = baseA + p * 4.4;
+          const x = Math.cos(a) * r;
+          const y = Math.sin(a) * r;
+          if (step === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = "rgba(255, 150, 210, 0.28)";
+        ctx.lineWidth = 6;
+        ctx.shadowColor = "#ff4da6";
+        ctx.shadowBlur = 14;
+        ctx.stroke();
+      }
+
+      // Crisp dark event horizon core with bright photon ring
+      ctx.beginPath();
+      ctx.arc(0, 0, 32, 0, Math.PI * 2);
+      ctx.fillStyle = "#040108";
+      ctx.fill();
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = "rgba(255, 245, 252, 0.95)";
+      ctx.shadowColor = "#ff66b8";
+      ctx.shadowBlur = 18;
+      ctx.stroke();
+      ctx.restore();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    // 3D Neon Text Texture (Exo 2 geometric display font matching TikTok Universe of Love!)
+    function createNeonTextTexture(text) {
+      const c = document.createElement("canvas");
+      c.width = 1152;
+      c.height = 176;
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+
+      ctx.font = "800 58px 'Exo 2', 'Plus Jakarta Sans', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      if ("letterSpacing" in ctx) ctx.letterSpacing = "4px";
+
+      // Deep magenta outer neon aura
+      ctx.shadowColor = "#ff1f8e";
+      ctx.shadowBlur = 34;
+      ctx.fillStyle = "rgba(255, 90, 180, 0.9)";
+      ctx.fillText(text, c.width / 2, c.height / 2);
+
+      // Mid pink neon glow
+      ctx.shadowColor = "#ff5cb3";
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = "#ffd6ee";
+      ctx.fillText(text, c.width / 2, c.height / 2);
+
+      // Bright luminous white-rose core
+      ctx.shadowColor = "#ffffff";
+      ctx.shadowBlur = 5;
+      ctx.fillStyle = "#fff7fc";
+      ctx.fillText(text, c.width / 2, c.height / 2);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.anisotropy = 4;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    // Cute Love Speech Bubble Sticker Texture (like TikTok's floating heart bubble!)
+    function createLoveBubbleTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext("2d");
+
+      const aura = ctx.createRadialGradient(128, 124, 18, 128, 124, 118);
+      aura.addColorStop(0, "rgba(255, 130, 200, 0.55)");
+      aura.addColorStop(1, "rgba(255, 70, 160, 0)");
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, 256, 256);
+
+      ctx.save();
+      ctx.translate(128, 120);
+      ctx.fillStyle = "#fff8fc";
+      ctx.strokeStyle = "#3a1632";
+      ctx.lineWidth = 8;
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.ellipse(0, -4, 72, 58, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      // Speech bubble tail
+      ctx.beginPath();
+      ctx.moveTo(-26, 46);
+      ctx.lineTo(-46, 76);
+      ctx.lineTo(2, 52);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#fff8fc";
+      ctx.beginPath();
+      ctx.ellipse(-12, 46, 22, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Glowing Pink Heart Inside Speech Bubble
+      ctx.translate(0, 4);
+      ctx.fillStyle = "#ff3c8e";
+      ctx.shadowColor = "#ff4da6";
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.moveTo(0, 28);
+      ctx.bezierCurveTo(-40, 2, -44, -28, -20, -35);
+      ctx.bezierCurveTo(-5, -39, 0, -24, 0, -16);
+      ctx.bezierCurveTo(0, -24, 5, -39, 20, -35);
+      ctx.bezierCurveTo(44, -28, 40, 2, 0, 28);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    // Sparkling Star Ribbon Sticker Texture
+    function createSparkleStarTexture() {
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext("2d");
+
+      const aura = ctx.createRadialGradient(128, 128, 6, 128, 128, 118);
+      aura.addColorStop(0, "rgba(255, 232, 185, 0.9)");
+      aura.addColorStop(0.4, "rgba(255, 130, 206, 0.35)");
+      aura.addColorStop(1, "rgba(255, 80, 175, 0)");
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, 256, 256);
+
+      ctx.save();
+      ctx.translate(128, 128);
+      ctx.fillStyle = "#fffaf0";
+      ctx.shadowColor = "#ffe2a8";
+      ctx.shadowBlur = 22;
+      ctx.beginPath();
+      ctx.moveTo(0, -76);
+      ctx.quadraticCurveTo(14, -14, 76, 0);
+      ctx.quadraticCurveTo(14, 14, 0, 76);
+      ctx.quadraticCurveTo(-14, 14, -76, 0);
+      ctx.quadraticCurveTo(-14, -14, 0, -76);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    // Curved 3D Arc Plane Geometry so Orbiting Text Curves Smoothly Around the Galaxy!
+    function createCurvedTextPlane(width, height, curveRadius) {
+      const geo = new THREE.PlaneGeometry(width, height, 20, 1);
+      const pos = geo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const theta = x / curveRadius;
+        const nx = Math.sin(theta) * curveRadius;
+        const nz = (Math.cos(theta) - 1) * curveRadius;
+        pos.setX(i, nx);
+        pos.setZ(i, nz);
+      }
+      pos.needsUpdate = true;
+      return geo;
+    }
+
+    // Glowing Floating 3D Heart Sprite Texture
+    function createFloatingHeartTexture(hueType = 0) {
+      const c = document.createElement("canvas");
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext("2d");
+      const cx = 128, cy = 128;
+
+      const aura = ctx.createRadialGradient(cx, cy, 8, cx, cy, 118);
+      if (hueType === 0) {
+        aura.addColorStop(0, "rgba(255, 92, 168, 0.72)");
+        aura.addColorStop(0.55, "rgba(255, 42, 125, 0.25)");
+        aura.addColorStop(1, "rgba(255, 20, 100, 0)");
+      } else {
+        aura.addColorStop(0, "rgba(255, 164, 212, 0.78)");
+        aura.addColorStop(0.55, "rgba(255, 72, 160, 0.28)");
+        aura.addColorStop(1, "rgba(255, 40, 140, 0)");
+      }
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, 256, 256);
+
+      ctx.save();
+      ctx.translate(cx, cy + 8);
+      ctx.beginPath();
+      ctx.moveTo(0, 56);
+      ctx.bezierCurveTo(-76, 8, -86, -54, -40, -68);
+      ctx.bezierCurveTo(-12, -76, 0, -48, 0, -34);
+      ctx.bezierCurveTo(0, -48, 12, -76, 40, -68);
+      ctx.bezierCurveTo(86, -54, 76, 8, 0, 56);
+      ctx.closePath();
+
+      const grad = ctx.createLinearGradient(-40, -65, 40, 55);
+      if (hueType === 0) {
+        grad.addColorStop(0, "#ff99cc");
+        grad.addColorStop(0.45, "#ff3b8d");
+        grad.addColorStop(1, "#c81664");
+      } else {
+        grad.addColorStop(0, "#ffe0f0");
+        grad.addColorStop(0.45, "#ff5ca8");
+        grad.addColorStop(1, "#d9227a");
+      }
+      ctx.shadowColor = "#ff4da6";
+      ctx.shadowBlur = 22;
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Cute glossy highlight
+      ctx.beginPath();
+      ctx.ellipse(-26, -34, 14, 7, -0.6, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+      ctx.fill();
+      ctx.restore();
+
+      return new THREE.CanvasTexture(c);
+    }
+
+    // Cute Chibi Spider-Man Sticker Texture (holding a tiny glowing heart!)
+    function createChibiSpidermanTexture(variant = 0) {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext("2d");
+
+      // Soft cosmic pink-crimson sticker halo
+      const halo = ctx.createRadialGradient(256, 260, 40, 256, 260, 230);
+      halo.addColorStop(0, "rgba(255, 92, 152, 0.42)");
+      halo.addColorStop(0.6, "rgba(255, 48, 120, 0.14)");
+      halo.addColorStop(1, "rgba(255, 48, 120, 0)");
+      ctx.fillStyle = halo;
+      ctx.fillRect(0, 0, 512, 512);
+
+      ctx.save();
+      ctx.translate(256, 265);
+      if (variant === 1) ctx.rotate(-0.08);
+      else ctx.rotate(0.05);
+
+      const outline = "#1e0c18";
+
+      // Cute Chibi Legs & Red Boots
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = outline;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+
+      // Left leg (blue) & red boot
+      ctx.fillStyle = "#1d5ec4";
+      ctx.beginPath();
+      ctx.roundRect(-52, 108, 38, 48, 18);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#e62436";
+      ctx.beginPath();
+      ctx.ellipse(-34, 158, 26, 17, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      // Right leg (blue) & red boot
+      ctx.fillStyle = "#1d5ec4";
+      ctx.beginPath();
+      ctx.roundRect(14, 108, 38, 48, 18);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#e62436";
+      ctx.beginPath();
+      ctx.ellipse(34, 158, 26, 17, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      // Cute Chibi Arms
+      // Left waving arm
+      ctx.save();
+      ctx.translate(-68, 56);
+      ctx.rotate(variant === 1 ? -0.65 : -0.45);
+      ctx.fillStyle = "#e62436";
+      ctx.beginPath();
+      ctx.roundRect(-48, -17, 56, 34, 17);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      // Right arm
+      ctx.save();
+      ctx.translate(68, 56);
+      ctx.rotate(variant === 1 ? 0.5 : 0.35);
+      ctx.fillStyle = "#e62436";
+      ctx.beginPath();
+      ctx.roundRect(-8, -17, 56, 34, 17);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      // Chibi Torso (Red center + Blue sides)
+      ctx.fillStyle = "#1d5ec4";
+      ctx.beginPath();
+      ctx.roundRect(-62, 26, 124, 96, 44);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = "#e62436";
+      ctx.beginPath();
+      ctx.roundRect(-42, 26, 84, 72, 28);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(-58, 92, 116, 22, 10);
+      ctx.fill();
+
+      // Re-stroke torso cleanly
+      ctx.beginPath();
+      ctx.roundRect(-62, 26, 124, 96, 44);
+      ctx.stroke();
+
+      // Cute Little Spider Emblem on Chest
+      ctx.fillStyle = "#160a12";
+      ctx.beginPath();
+      ctx.ellipse(0, 62, 9, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(-18, 52); ctx.lineTo(0, 60); ctx.lineTo(18, 52);
+      ctx.moveTo(-20, 62); ctx.lineTo(20, 62);
+      ctx.moveTo(-16, 74); ctx.lineTo(0, 66); ctx.lineTo(16, 74);
+      ctx.stroke();
+
+      // Big Cute Round Chibi Spider-Man Head
+      ctx.lineWidth = 11;
+      const headGrad = ctx.createRadialGradient(-28, -96, 16, 0, -58, 128);
+      headGrad.addColorStop(0, "#ff4757");
+      headGrad.addColorStop(0.65, "#e62436");
+      headGrad.addColorStop(1, "#b31325");
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, -64, 114, 104, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Spider-Man Web Lines on Head (clipped cleanly inside head)
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(0, -64, 109, 99, 0, 0, Math.PI * 2);
+      ctx.clip();
+      ctx.strokeStyle = "rgba(35, 8, 18, 0.58)";
+      ctx.lineWidth = 4;
+      // Radial web lines from nose center (0, -62)
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(0, -62);
+        ctx.lineTo(Math.cos(a) * 140, -62 + Math.sin(a) * 140);
+        ctx.stroke();
+      }
+      // Concentric web rings
+      for (const r of [34, 68, 102]) {
+        ctx.beginPath();
+        ctx.ellipse(0, -62, r, r * 0.92, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Iconic Big Cute White Spider-Man Eyes
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#160812";
+      ctx.lineWidth = 12;
+      // Left Eye
+      ctx.beginPath();
+      ctx.moveTo(-84, -76);
+      ctx.quadraticCurveTo(-56, -110, -16, -62);
+      ctx.quadraticCurveTo(-52, -26, -84, -76);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Right Eye
+      ctx.beginPath();
+      ctx.moveTo(84, -76);
+      ctx.quadraticCurveTo(56, -110, 16, -62);
+      ctx.quadraticCurveTo(52, -26, 84, -76);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Cute Rosy Kawaii Blush under eyes
+      ctx.fillStyle = "rgba(255, 165, 206, 0.55)";
+      ctx.beginPath(); ctx.ellipse(-66, -34, 15, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(66, -34, 15, 8, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Cute Glowing Pink Heart Held / Floating Near Spidey
+      ctx.save();
+      ctx.translate(variant === 1 ? -102 : 96, variant === 1 ? -14 : 6);
+      ctx.rotate(variant === 1 ? -0.25 : 0.22);
+      ctx.fillStyle = "#ff66b2";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 5;
+      ctx.shadowColor = "#ff4da6";
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      ctx.moveTo(0, 26);
+      ctx.bezierCurveTo(-34, 4, -38, -24, -18, -30);
+      ctx.bezierCurveTo(-5, -34, 0, -20, 0, -14);
+      ctx.bezierCurveTo(0, -20, 5, -34, 18, -30);
+      ctx.bezierCurveTo(38, -24, 34, 4, 0, 26);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      ctx.restore();
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    // Cute Chibi Hello Kitty Sticker Texture (iconic pink/red bow & whiskers!)
+    function createChibiHelloKittyTexture(variant = 0) {
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext("2d");
+
+      // Soft pastel pink cosmic halo
+      const halo = ctx.createRadialGradient(256, 260, 40, 256, 260, 232);
+      halo.addColorStop(0, "rgba(255, 146, 212, 0.48)");
+      halo.addColorStop(0.6, "rgba(255, 92, 182, 0.16)");
+      halo.addColorStop(1, "rgba(255, 92, 182, 0)");
+      ctx.fillStyle = halo;
+      ctx.fillRect(0, 0, 512, 512);
+
+      ctx.save();
+      ctx.translate(256, 268);
+      if (variant === 1) ctx.rotate(0.07);
+      else ctx.rotate(-0.05);
+
+      const outline = "#2d1428";
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 10;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+
+      // Cute Little White Feet
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.ellipse(-34, 152, 26, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(34, 152, 26, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Cute Little Arms
+      ctx.fillStyle = "#ffffff";
+      ctx.save();
+      ctx.translate(-68, 66);
+      ctx.rotate(-0.4);
+      ctx.beginPath(); ctx.ellipse(-18, 0, 28, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.translate(68, 66);
+      ctx.rotate(0.4);
+      ctx.beginPath(); ctx.ellipse(18, 0, 28, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      // Cute Pink Dress / Overalls Body
+      const dressGrad = ctx.createLinearGradient(0, 24, 0, 144);
+      if (variant === 0) {
+        dressGrad.addColorStop(0, "#ff7bbf");
+        dressGrad.addColorStop(1, "#eb3c94");
+      } else {
+        dressGrad.addColorStop(0, "#ff5c7c");
+        dressGrad.addColorStop(1, "#db254f");
+      }
+      ctx.fillStyle = dressGrad;
+      ctx.beginPath();
+      ctx.moveTo(-54, 34);
+      ctx.lineTo(54, 34);
+      ctx.quadraticCurveTo(76, 134, 56, 144);
+      ctx.lineTo(-56, 144);
+      ctx.quadraticCurveTo(-76, 134, -54, 34);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // White Shirt Collar + Cute Yellow Buttons
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.ellipse(-28, 42, 20, 12, 0.25, 0, Math.PI * 2);
+      ctx.ellipse(28, 42, 20, 12, -0.25, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = "#ffd94a";
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(-22, 82, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(22, 82, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Iconic Round White Kitty Head + Pointed Cat Ears
+      ctx.lineWidth = 10;
+      const furGrad = ctx.createRadialGradient(-24, -84, 18, 0, -56, 135);
+      furGrad.addColorStop(0, "#ffffff");
+      furGrad.addColorStop(0.8, "#fff7fc");
+      furGrad.addColorStop(1, "#f2dceb");
+      ctx.fillStyle = furGrad;
+
+      // Left Cat Ear
+      ctx.beginPath();
+      ctx.moveTo(-102, -96);
+      ctx.quadraticCurveTo(-112, -172, -46, -138);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Right Cat Ear
+      ctx.beginPath();
+      ctx.moveTo(102, -96);
+      ctx.quadraticCurveTo(112, -172, 46, -138);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Wide Oval Hello Kitty Head
+      ctx.beginPath();
+      ctx.ellipse(0, -64, 120, 96, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      // Smooth ear base joins
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.ellipse(-74, -112, 26, 16, -0.45, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(74, -112, 26, 16, 0.45, 0, Math.PI * 2); ctx.fill();
+
+      // Iconic Bright Pink/Red Hello Kitty Bow on Right Ear
+      ctx.save();
+      ctx.translate(74, -124);
+      ctx.rotate(0.42);
+      ctx.fillStyle = variant === 0 ? "#ff469e" : "#ee2748";
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 8;
+      // Left bow loop
+      ctx.beginPath(); ctx.ellipse(-28, 0, 26, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Right bow loop
+      ctx.beginPath(); ctx.ellipse(28, 0, 26, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Inner bow pleats
+      ctx.fillStyle = variant === 0 ? "#ff8ac4" : "#ff6b85";
+      ctx.beginPath(); ctx.ellipse(-20, 0, 10, 9, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(20, 0, 10, 9, 0, 0, Math.PI * 2); ctx.fill();
+      // Center knot
+      ctx.fillStyle = variant === 0 ? "#ff469e" : "#ee2748";
+      ctx.beginPath(); ctx.ellipse(0, 0, 15, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      // Cute Black Oval Eyes
+      ctx.fillStyle = "#220c1c";
+      ctx.beginPath(); ctx.ellipse(-52, -52, 10.5, 14, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(52, -52, 10.5, 14, 0, 0, Math.PI * 2); ctx.fill();
+      // Tiny cute eye shine
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(-55, -57, 3.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(49, -57, 3.5, 0, Math.PI * 2); ctx.fill();
+
+      // Iconic Golden Yellow Oval Nose
+      ctx.fillStyle = "#ffd644";
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.ellipse(0, -36, 13, 9.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Soft Pink Rosy Cheeks
+      ctx.fillStyle = "rgba(255, 142, 198, 0.58)";
+      ctx.beginPath(); ctx.ellipse(-74, -32, 16, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(74, -32, 16, 10, 0, 0, Math.PI * 2); ctx.fill();
+
+      // 3 Crisp Whiskers on Each Side
+      ctx.strokeStyle = outline;
+      ctx.lineWidth = 7;
+      // Left whiskers
+      ctx.beginPath();
+      ctx.moveTo(-98, -62); ctx.lineTo(-142, -70);
+      ctx.moveTo(-102, -44); ctx.lineTo(-146, -44);
+      ctx.moveTo(-96, -26); ctx.lineTo(-140, -16);
+      ctx.stroke();
+      // Right whiskers
+      ctx.beginPath();
+      ctx.moveTo(98, -62); ctx.lineTo(142, -70);
+      ctx.moveTo(102, -44); ctx.lineTo(146, -44);
+      ctx.moveTo(96, -26); ctx.lineTo(140, -16);
+      ctx.stroke();
+
+      // Floating Little Heart on Hello Kitty Variant 1
+      if (variant === 1) {
+        ctx.save();
+        ctx.translate(0, 96);
+        ctx.fillStyle = "#ff78be";
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 5;
+        ctx.shadowColor = "#ff4da6";
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.moveTo(0, 28);
+        ctx.bezierCurveTo(-36, 4, -40, -24, -19, -31);
+        ctx.bezierCurveTo(-6, -35, 0, -21, 0, -15);
+        ctx.bezierCurveTo(0, -21, 6, -35, 19, -31);
+        ctx.bezierCurveTo(40, -24, 36, 4, 0, 28);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.restore();
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    const glowTex = createGlowTexture();
+    const vortexTex = createVortexDiskTexture();
+    const heartTexA = createFloatingHeartTexture(0);
+    const heartTexB = createFloatingHeartTexture(1);
+    const bubbleTex = createLoveBubbleTexture();
+    const sparkleStarTex = createSparkleStarTexture();
+    const spideyTex1 = createChibiSpidermanTexture(0);
+    const spideyTex2 = createChibiSpidermanTexture(1);
+    const kittyTex1 = createChibiHelloKittyTexture(0);
+    const kittyTex2 = createChibiHelloKittyTexture(1);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x06010c, 0.0115);
+
+    const camera = new THREE.PerspectiveCamera(56, innerWidth / innerHeight, 0.1, 320);
+    camera.position.set(0, 8.2, 26);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.domElement.classList.add("webgl-canvas");
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 2.2, 0);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.enableRotate = true;
+    controls.enableZoom = true;
+    controls.enablePan = false;
+    controls.rotateSpeed = 1.25;
+    controls.zoomSpeed = 0.95;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.55;
+    controls.minPolarAngle = 0.08;
+    controls.maxPolarAngle = Math.PI - 0.12;
+    controls.maxDistance = 56;
+    controls.minDistance = 8.5;
+
+    let isDraggingOrbit = false;
+    controls.addEventListener("start", () => {
+      portalSwoop = 0;
+      isDraggingOrbit = true;
+      renderer.domElement.style.cursor = "grabbing";
+    });
+    controls.addEventListener("end", () => {
+      isDraggingOrbit = false;
+      renderer.domElement.style.cursor = hoveredChar ? "pointer" : "grab";
+    });
+
+    // 3D Deep Space Background Stars
+    const starGeo = new THREE.BufferGeometry();
+    const starPos = new Float32Array(CONFIG.bgStars * 3);
+    for (let i = 0; i < CONFIG.bgStars; i++) {
+      starPos[i * 3] = (Math.random() - 0.5) * 190;
+      starPos[i * 3 + 1] = (Math.random() - 0.5) * 190;
+      starPos[i * 3 + 2] = (Math.random() - 0.5) * 190;
+    }
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+    const stars = new THREE.Points(
+      starGeo,
+      new THREE.PointsMaterial({
+        size: 0.62,
+        map: glowTex,
+        color: "#FFEBF7",
+        transparent: true,
+        opacity: 0.85,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    scene.add(stars);
+
+    // Central Swirling Black-Hole Vortex Disk (matches TikTok galaxy base!)
+    const vortexPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 24),
+      new THREE.MeshBasicMaterial({
+        map: vortexTex,
+        transparent: true,
+        opacity: 0.96,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      })
+    );
+    vortexPlane.rotation.x = -Math.PI / 2;
+    vortexPlane.position.y = -0.35;
+    scene.add(vortexPlane);
+
+    // 3D Swirling Pink-Magenta Spiral Galaxy Disk
+    const galGeo = new THREE.BufferGeometry();
+    const galPos = new Float32Array(CONFIG.galaxyParticles * 3);
+    const galCol = new Float32Array(CONFIG.galaxyParticles * 3);
+    const cCenter = new THREE.Color("#FFF2FA");
+    const cMid = new THREE.Color("#FF3D9A");
+    const cOuter = new THREE.Color("#5E115E");
+
+    for (let i = 0; i < CONFIG.galaxyParticles; i++) {
+      const r = 2.2 + Math.pow(Math.random(), 1.38) * 24.5;
+      const branches = 5;
+      const branchAngle = ((i % branches) / branches) * Math.PI * 2;
+      const spinAngle = r * 0.48;
+
+      const scatter = 0.55 + (r / 26) * 2.4;
+      const randomX = (Math.random() - 0.5) * Math.pow(Math.random(), 1.4) * scatter * 2.2;
+      const randomY = (Math.random() - 0.5) * Math.pow(Math.random(), 1.8) * (1.2 - r * 0.03);
+      const randomZ = (Math.random() - 0.5) * Math.pow(Math.random(), 1.4) * scatter * 2.2;
+
+      galPos[i * 3] = Math.cos(branchAngle + spinAngle) * r + randomX;
+      galPos[i * 3 + 1] = randomY - 0.3;
+      galPos[i * 3 + 2] = Math.sin(branchAngle + spinAngle) * r + randomZ;
+
+      const t = (r - 2.2) / 24.5;
+      const col = t < 0.38
+        ? cCenter.clone().lerp(cMid, t / 0.38)
+        : cMid.clone().lerp(cOuter, (t - 0.38) / 0.62);
+      galCol[i * 3] = col.r;
+      galCol[i * 3 + 1] = col.g;
+      galCol[i * 3 + 2] = col.b;
+    }
+    galGeo.setAttribute("position", new THREE.BufferAttribute(galPos, 3));
+    galGeo.setAttribute("color", new THREE.BufferAttribute(galCol, 3));
+
+    const galaxy = new THREE.Points(
+      galGeo,
+      new THREE.PointsMaterial({
+        size: 0.42,
+        map: glowTex,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.92,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    scene.add(galaxy);
+
+    // 3D Giant Luminous Particle Heart Standing Above the Vortex Center
+    const heartGeo = new THREE.BufferGeometry();
+    const heartPos = new Float32Array(CONFIG.heartParticles * 3);
+    const heartCol = new Float32Array(CONFIG.heartParticles * 3);
+    const hcPink = new THREE.Color("#FF3E9D");
+    const hcWhite = new THREE.Color("#FFF5FB");
+    const hcSoft = new THREE.Color("#FFA8D8");
+
+    for (let i = 0; i < CONFIG.heartParticles; i++) {
+      const t = Math.random() * Math.PI * 2;
+      // 65% concentrated bright outer outline + 35% dreamy sparkling interior fill
+      const isRim = i < CONFIG.heartParticles * 0.65;
+      const scale = isRim
+        ? 0.36 + (Math.random() - 0.5) * 0.055
+        : 0.08 + Math.pow(Math.random(), 0.6) * 0.28;
+
+      const x = 16 * Math.pow(Math.sin(t), 3) * scale;
+      const y = (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * scale;
+      const zSpread = isRim ? 1.15 : 2.2;
+      const z = (Math.random() - 0.5) * zSpread * (0.45 + 0.55 * Math.abs(Math.sin(t)));
+
+      heartPos[i * 3] = x;
+      heartPos[i * 3 + 1] = y;
+      heartPos[i * 3 + 2] = z;
+
+      const mix = isRim
+        ? hcPink.clone().lerp(hcWhite, Math.pow(Math.random(), 1.4))
+        : hcPink.clone().lerp(hcSoft, Math.random() * 0.65);
+      heartCol[i * 3] = mix.r;
+      heartCol[i * 3 + 1] = mix.g;
+      heartCol[i * 3 + 2] = mix.b;
+    }
+    heartGeo.setAttribute("position", new THREE.BufferAttribute(heartPos, 3));
+    heartGeo.setAttribute("color", new THREE.BufferAttribute(heartCol, 3));
+
+    const heartPoints = new THREE.Points(
+      heartGeo,
+      new THREE.PointsMaterial({
+        size: 0.46,
+        map: glowTex,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.98,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    heartPoints.position.y = 6.35; // Bottom tip hovers right over the glowing center vortex!
+    scene.add(heartPoints);
+
+    // 3D Curved Orbiting Romantic Neon Phrases (True 3D Perspective Rings like TikTok!)
+    const universeGroup = new THREE.Group();
+    scene.add(universeGroup);
+
+    const orbitingPhrases = [];
+    const ringConfigs = [
+      { radius: 9.8,  yBase: 0.45, speed: 0.16, width: 6.8, height: 1.05, tilt: -0.68 },
+      { radius: 13.8, yBase: 0.70, speed: 0.12, width: 8.2, height: 1.24, tilt: -0.74 },
+      { radius: 18.0, yBase: 0.30, speed: 0.09, width: 9.4, height: 1.42, tilt: -0.78 },
+      { radius: 22.4, yBase: 0.15, speed: 0.068, width: 10.6, height: 1.58, tilt: -0.82 }
+    ];
+
+    CONFIG.orbitTexts.forEach((phrase, idx) => {
+      const ringIdx = idx % ringConfigs.length;
+      const rc = ringConfigs[ringIdx];
+      const countInRing = Math.ceil(CONFIG.orbitTexts.length / ringConfigs.length);
+      const idxInRing = Math.floor(idx / ringConfigs.length);
+      const angle = (idxInRing / countInRing) * Math.PI * 2 + ringIdx * 0.52;
+
+      const tex = createNeonTextTexture(phrase);
+      const geo = createCurvedTextPlane(rc.width, rc.height, rc.radius);
+      const mat = new THREE.MeshBasicMaterial({
+        map: tex,
+        transparent: true,
+        opacity: 0.96,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.rotation.order = "YXZ";
+      const yOffset = rc.yBase + ((idx % 3) - 1) * 0.42;
+      mesh.position.set(Math.cos(angle) * rc.radius, yOffset, Math.sin(angle) * rc.radius);
+      mesh.rotation.y = Math.PI / 2 - angle;
+      mesh.rotation.x = rc.tilt;
+      universeGroup.add(mesh);
+
+      orbitingPhrases.push({
+        mesh,
+        phrase,
+        angle,
+        radius: rc.radius,
+        yBase: yOffset,
+        tilt: rc.tilt,
+        speed: rc.speed,
+        bobPhase: Math.random() * Math.PI * 2
+      });
+    });
+
+    // Refresh curved neon phrase textures once Exo 2 font finishes loading
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        orbitingPhrases.forEach((item) => {
+          const oldMap = item.mesh.material.map;
+          item.mesh.material.map = createNeonTextTexture(item.phrase);
+          item.mesh.material.needsUpdate = true;
+          if (oldMap) oldMap.dispose();
+        });
+      });
+    }
+
+    // Expanding Heartbeat Energy Pulse Rings on the Vortex Disk
+    const pulseRings = [];
+    for (let i = 0; i < 3; i++) {
+      const rGeo = new THREE.RingGeometry(0.92, 1.0, 72);
+      const rMat = new THREE.MeshBasicMaterial({
+        color: i % 2 === 0 ? "#ff5eb4" : "#ffd6f0",
+        transparent: true,
+        opacity: 0.5,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const ring = new THREE.Mesh(rGeo, rMat);
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = -0.25;
+      scene.add(ring);
+      pulseRings.push({ ring, phase: i / 3 });
+    }
+
+    // Rising Double-Helix Energy Stream Flowing from Vortex Up Into the Giant 3D Heart!
+    const streamCount = 360;
+    const streamGeo = new THREE.BufferGeometry();
+    const streamPos = new Float32Array(streamCount * 3);
+    const streamCol = new Float32Array(streamCount * 3);
+    const streamMeta = [];
+    const sc1 = new THREE.Color("#fff5fb");
+    const sc2 = new THREE.Color("#ff4da6");
+    const sc3 = new THREE.Color("#ffe2a8");
+
+    for (let i = 0; i < streamCount; i++) {
+      const progress = Math.random();
+      const arm = i % 2;
+      const speed = 0.18 + Math.random() * 0.24;
+      const jitter = (Math.random() - 0.5) * 0.65;
+      streamMeta.push({ progress, arm, speed, jitter, phase: Math.random() * Math.PI * 2 });
+
+      const col = i % 4 === 0 ? sc3 : (i % 2 === 0 ? sc1 : sc2);
+      streamCol[i * 3] = col.r;
+      streamCol[i * 3 + 1] = col.g;
+      streamCol[i * 3 + 2] = col.b;
+    }
+    streamGeo.setAttribute("position", new THREE.BufferAttribute(streamPos, 3));
+    streamGeo.setAttribute("color", new THREE.BufferAttribute(streamCol, 3));
+    const vortexStream = new THREE.Points(
+      streamGeo,
+      new THREE.PointsMaterial({
+        size: 0.42,
+        map: glowTex,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.9,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    scene.add(vortexStream);
+
+    // Golden-Pink Fairy-Dust Fireflies Dancing in 3D Orbits Around the Giant Heart!
+    const fireflyCount = 110;
+    const fireflyGeo = new THREE.BufferGeometry();
+    const fireflyPos = new Float32Array(fireflyCount * 3);
+    const fireflyCol = new Float32Array(fireflyCount * 3);
+    const fireflyMeta = [];
+    for (let i = 0; i < fireflyCount; i++) {
+      fireflyMeta.push({
+        a: Math.random() * Math.PI * 2,
+        rx: 4.5 + Math.random() * 4.5,
+        ry: 3.2 + Math.random() * 4.0,
+        rz: 3.5 + Math.random() * 4.2,
+        speed: 0.35 + Math.random() * 0.65,
+        tilt: (Math.random() - 0.5) * 1.4,
+        phase: Math.random() * Math.PI * 2
+      });
+      const col = i % 2 === 0 ? sc3 : sc1;
+      fireflyCol[i * 3] = col.r;
+      fireflyCol[i * 3 + 1] = col.g;
+      fireflyCol[i * 3 + 2] = col.b;
+    }
+    fireflyGeo.setAttribute("position", new THREE.BufferAttribute(fireflyPos, 3));
+    fireflyGeo.setAttribute("color", new THREE.BufferAttribute(fireflyCol, 3));
+    const heartFireflies = new THREE.Points(
+      fireflyGeo,
+      new THREE.PointsMaterial({
+        size: 0.55,
+        map: glowTex,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.95,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    scene.add(heartFireflies);
+
+    // 3D Shooting Comets Streaking Across the Deep Space Sky!
+    const comets3D = [];
+    for (let i = 0; i < 5; i++) {
+      const trailLen = 14;
+      const cGeo = new THREE.BufferGeometry();
+      const cPos = new Float32Array(trailLen * 3);
+      const cCol = new Float32Array(trailLen * 3);
+      for (let k = 0; k < trailLen; k++) {
+        const fade = 1 - k / trailLen;
+        cCol[k * 3] = 1.0 * fade;
+        cCol[k * 3 + 1] = (0.82 - k * 0.03) * fade;
+        cCol[k * 3 + 2] = 0.95 * fade;
+      }
+      cGeo.setAttribute("position", new THREE.BufferAttribute(cPos, 3));
+      cGeo.setAttribute("color", new THREE.BufferAttribute(cCol, 3));
+      const cMat = new THREE.LineBasicMaterial({
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.9,
+        blending: THREE.AdditiveBlending
+      });
+      const line = new THREE.Line(cGeo, cMat);
+      scene.add(line);
+      comets3D.push({
+        line,
+        trailLen,
+        period: 4.5 + i * 1.4,
+        delay: i * 1.35,
+        start: new THREE.Vector3((Math.random() - 0.5) * 75, 18 + Math.random() * 22, -25 - Math.random() * 35),
+        dir: new THREE.Vector3(-0.75 - Math.random() * 0.35, -0.45 - Math.random() * 0.25, 0.15).normalize()
+      });
+    }
+
+    // Floating 3D Glowing Hearts orbiting & rising around the galaxy (56 hearts!)
+    const floatingHearts = [];
+    for (let i = 0; i < 56; i++) {
+      const mat = new THREE.SpriteMaterial({
+        map: i % 2 === 0 ? heartTexA : heartTexB,
+        transparent: true,
+        opacity: 0.92,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const sprite = new THREE.Sprite(mat);
+      const size = 0.85 + Math.random() * 1.45;
+      sprite.scale.set(size, size, 1);
+
+      const radius = 4.5 + Math.random() * 19.5;
+      const angle = Math.random() * Math.PI * 2;
+      const yOffset = -0.8 + Math.random() * 7.2;
+      sprite.position.set(Math.cos(angle) * radius, yOffset, Math.sin(angle) * radius);
+      universeGroup.add(sprite);
+
+      floatingHearts.push({
+        sprite,
+        radius,
+        angle,
+        speed: 0.07 + Math.random() * 0.17,
+        yBase: yOffset,
+        riseSpeed: 0.15 + Math.random() * 0.28,
+        bobPhase: Math.random() * Math.PI * 2,
+        bobAmp: 0.3 + Math.random() * 0.65,
+        baseSize: size
+      });
+    }
+
+    // Adorable Chibi Spider-Man, Hello Kitty, Love Bubbles & Sparkle Stars Orbiting Together!
+    const characterSprites = [];
+    const interactiveSprites = [];
+    const charPlacements = [
+      // Inner cozy pairs right beside the vortex
+      { tex: spideyTex1,     role: "spiderman", radius: 6.8,  angle: 0.42, y: 1.55, size: 2.85, speed: 0.17 },
+      { tex: kittyTex1,      role: "kitty",     radius: 7.7,  angle: 0.72, y: 1.48, size: 2.85, speed: 0.17 },
+      { tex: bubbleTex,      role: "deco",      radius: 7.2,  angle: 2.05, y: 2.35, size: 1.95, speed: 0.16 },
+      { tex: spideyTex2,     role: "spiderman", radius: 7.8,  angle: 3.45, y: 1.85, size: 2.75, speed: 0.15 },
+      { tex: kittyTex2,      role: "kitty",     radius: 8.5,  angle: 3.74, y: 1.75, size: 2.75, speed: 0.15 },
+      { tex: bubbleTex,      role: "deco",      radius: 8.0,  angle: 5.15, y: 2.20, size: 1.85, speed: 0.16 },
+      // Mid-ring orbiting stickers
+      { tex: kittyTex1,      role: "kitty",     radius: 12.2, angle: 1.30, y: 1.75, size: 3.05, speed: 0.12 },
+      { tex: spideyTex1,     role: "spiderman", radius: 12.7, angle: 1.58, y: 2.10, size: 3.05, speed: 0.12 },
+      { tex: sparkleStarTex, role: "deco",      radius: 12.5, angle: 2.45, y: 2.85, size: 1.70, speed: 0.13 },
+      { tex: kittyTex2,      role: "kitty",     radius: 13.0, angle: 3.10, y: 1.65, size: 2.95, speed: 0.12 },
+      { tex: spideyTex2,     role: "spiderman", radius: 13.4, angle: 3.38, y: 2.00, size: 2.95, speed: 0.12 },
+      { tex: bubbleTex,      role: "deco",      radius: 13.2, angle: 4.18, y: 2.55, size: 2.05, speed: 0.12 },
+      { tex: kittyTex1,      role: "kitty",     radius: 13.6, angle: 4.95, y: 1.55, size: 2.95, speed: 0.11 },
+      { tex: spideyTex1,     role: "spiderman", radius: 14.0, angle: 5.22, y: 1.95, size: 2.95, speed: 0.11 },
+      { tex: sparkleStarTex, role: "deco",      radius: 13.5, angle: 6.00, y: 2.90, size: 1.80, speed: 0.13 },
+      // Outer-ring cute companions
+      { tex: spideyTex1,     role: "spiderman", radius: 17.6, angle: 0.85, y: 2.20, size: 3.15, speed: 0.09 },
+      { tex: kittyTex2,      role: "kitty",     radius: 18.1, angle: 1.10, y: 2.05, size: 3.15, speed: 0.09 },
+      { tex: bubbleTex,      role: "deco",      radius: 18.0, angle: 2.10, y: 2.75, size: 2.10, speed: 0.095 },
+      { tex: spideyTex2,     role: "spiderman", radius: 18.4, angle: 2.75, y: 2.15, size: 3.15, speed: 0.085 },
+      { tex: kittyTex1,      role: "kitty",     radius: 18.8, angle: 2.98, y: 2.00, size: 3.15, speed: 0.085 },
+      { tex: sparkleStarTex, role: "deco",      radius: 18.2, angle: 3.95, y: 3.15, size: 1.95, speed: 0.095 },
+      { tex: kittyTex2,      role: "kitty",     radius: 17.9, angle: 4.65, y: 2.25, size: 3.10, speed: 0.085 },
+      { tex: spideyTex1,     role: "spiderman", radius: 18.4, angle: 4.88, y: 2.10, size: 3.10, speed: 0.085 },
+      { tex: sparkleStarTex, role: "deco",      radius: 18.6, angle: 5.85, y: 3.05, size: 1.90, speed: 0.095 }
+    ];
+
+    charPlacements.forEach((cfg, idx) => {
+      const mat = new THREE.SpriteMaterial({
+        map: cfg.tex,
+        transparent: true,
+        opacity: 0.98,
+        depthWrite: false
+      });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(cfg.size, cfg.size, 1);
+      sprite.position.set(Math.cos(cfg.angle) * cfg.radius, cfg.y, Math.sin(cfg.angle) * cfg.radius);
+      sprite.userData = { role: cfg.role };
+      universeGroup.add(sprite);
+
+      if (cfg.role === "kitty" || cfg.role === "spiderman") {
+        interactiveSprites.push(sprite);
+      }
+
+      characterSprites.push({
+        sprite,
+        role: cfg.role,
+        radius: cfg.radius,
+        angle: cfg.angle,
+        yBase: cfg.y,
+        speed: cfg.speed,
+        bobPhase: idx * 0.9,
+        baseSize: cfg.size
+      });
+    });
+
+    // Love Particle & Mini-Heart Fireworks Bursts
+    const bursts = [];
+    const burstHearts = [];
+    function spawnBurst(origin = null) {
+      const ox = origin ? origin.x : 0;
+      const oy = origin ? origin.y : 6.4;
+      const oz = origin ? origin.z : 0;
+      const count = 115;
+      const positions = new Float32Array(count * 3);
+      const velocities = [];
+      for (let i = 0; i < count; i++) {
+        positions[i * 3] = ox;
+        positions[i * 3 + 1] = oy;
+        positions[i * 3 + 2] = oz;
+        velocities.push(
+          new THREE.Vector3(
+            (Math.random() - 0.5) * 0.58,
+            (Math.random() - 0.42) * 0.58,
+            (Math.random() - 0.5) * 0.58
+          )
+        );
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      const m = new THREE.PointsMaterial({
+        size: 0.95,
+        map: glowTex,
+        color: Math.random() > 0.4 ? "#FF52A8" : "#FFE2B8",
+        transparent: true,
+        opacity: 1,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const pts = new THREE.Points(g, m);
+      scene.add(pts);
+      bursts.push({ pts, velocities, life: 1 });
+
+      // Release 8 flying glowing mini hearts per burst!
+      for (let k = 0; k < 8; k++) {
+        const hMat = new THREE.SpriteMaterial({
+          map: k % 2 === 0 ? heartTexA : heartTexB,
+          transparent: true,
+          opacity: 1,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const hs = new THREE.Sprite(hMat);
+        const s = 0.75 + Math.random() * 0.85;
+        hs.scale.set(s, s, 1);
+        hs.position.set(ox, oy, oz);
+        scene.add(hs);
+        burstHearts.push({
+          sprite: hs,
+          vel: new THREE.Vector3(
+            (Math.random() - 0.5) * 0.34,
+            0.08 + Math.random() * 0.28,
+            (Math.random() - 0.5) * 0.34
+          ),
+          life: 1
+        });
+      }
+    }
+
+    // Raycaster untuk mendeteksi klik/hover pada Hello Kitty (Surat Cinta) & Spider-Man (Galeri Foto Kenangan)
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    let hoveredChar = null;
+    let downX = 0;
+    let downY = 0;
+
+    function isAnyModalOpen() {
+      return modal.classList.contains("open") || galleryModal.classList.contains("open");
+    }
+
+    function getHitCharacter(clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNDC, camera);
+      const hits = raycaster.intersectObjects(interactiveSprites, false);
+      if (hits.length > 0) return hits[0].object;
+
+      // Fallback toleransi jarak layar agar mudah diklik/ditap di HP maupun laptop
+      let closest = null;
+      let minDist = 40;
+      const proj = new THREE.Vector3();
+      for (const sp of interactiveSprites) {
+        sp.getWorldPosition(proj).project(camera);
+        if (proj.z >= 1) continue;
+        const sx = (proj.x * 0.5 + 0.5) * rect.width + rect.left;
+        const sy = (-proj.y * 0.5 + 0.5) * rect.height + rect.top;
+        const dist = Math.hypot(clientX - sx, clientY - sy);
+        if (dist < minDist) {
+          minDist = dist;
+          closest = sp;
+        }
+      }
+      return closest;
+    }
+
+    renderer.domElement.addEventListener("pointermove", (e) => {
+      if (!document.body.classList.contains("entered") || isAnyModalOpen()) {
+        hoveredChar = null;
+        return;
+      }
+      if (isDraggingOrbit) {
+        renderer.domElement.style.cursor = "grabbing";
+        return;
+      }
+      hoveredChar = getHitCharacter(e.clientX, e.clientY);
+      renderer.domElement.style.cursor = hoveredChar ? "pointer" : "grab";
+    });
+
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+      downX = e.clientX;
+      downY = e.clientY;
+      portalSwoop = 0;
+    });
+
+    renderer.domElement.addEventListener("pointerup", (e) => {
+      if (e.target !== renderer.domElement) return;
+      if (!document.body.classList.contains("entered") || isAnyModalOpen()) return;
+      const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+      if (moved > 10) return; // Abaikan jika pengguna sedang menggeser orbit kamera
+
+      const clickedChar = getHitCharacter(e.clientX, e.clientY);
+      if (clickedChar && clickedChar.userData.role === "kitty") {
+        spawnBurst(clickedChar.position);
+        modal.classList.add("open");
+      } else if (clickedChar && clickedChar.userData.role === "spiderman") {
+        spawnBurst(clickedChar.position);
+        openGallery(0);
+      } else {
+        // Klik/tap layar memicu putaran kinetik galaksi + Ledakan Cinta!
+        spinBoost = Math.min(spinBoost + 0.085, 0.22);
+        spawnBurst();
+      }
+    });
+
+    /* ================= MUSIC & INTERACTIONS (MP3 + BUILT-IN ROMANTIC PIANO) ================= */
+    const intro = document.getElementById("intro");
+    const bgm = document.getElementById("bgm");
+    const topMusicBar = document.getElementById("top-music-bar");
+    const topMusicBtn = document.getElementById("top-music");
+    const musicStatusText = document.getElementById("music-status-text");
+    const musicNoteBadge = document.getElementById("music-note-badge");
+    let isPlaying = false;
+    let mp3Unavailable = false;
+    let usingSynth = false;
+
+    bgm.addEventListener("error", () => {
+      mp3Unavailable = true;
+    });
+
+    // Dreamy Romantic Piano & Music-Box Synthesizer (auto-fallback jika lagu.mp3 belum ada)
+    const RomanticSynth = (() => {
+      let ctx = null;
+      let masterGain = null;
+      let delayNode = null;
+      let delayGain = null;
+      let timerId = null;
+      let stepIdx = 0;
+      let running = false;
+
+      // Frekuensi nada romantis (F Major / D Minor Starlight Ballad)
+      const N = {
+        F3: 174.61, G3: 196.00, A3: 220.00, Bb3: 233.08, C4: 261.63, D4: 293.66, E4: 329.63,
+        F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16, C5: 523.25, D5: 587.33, E5: 659.25,
+        F5: 698.46, G5: 783.99, A5: 880.00
+      };
+
+      // 8 bar progresi akor + melodi puitis (setiap step = 420ms, 8 step per bar)
+      const bars = [
+        { chord: [N.F3, N.C4, N.A4],  melody: [N.A4, null, N.C5, N.F5, N.E5, null, N.C5, null] },
+        { chord: [N.D4, N.A3, N.F4],  melody: [N.D5, null, N.C5, N.A4, N.C5, null, N.A4, null] },
+        { chord: [N.Bb3, N.F4, N.D4], melody: [N.Bb4, null, N.D5, N.F5, N.G5, null, N.F5, N.D5] },
+        { chord: [N.C4, N.G3, N.E4],  melody: [N.E5, null, N.D5, N.C5, N.C5, null, N.G4, null] },
+        { chord: [N.A3, N.E4, N.C4],  melody: [N.C5, null, N.E5, N.A5, N.G5, null, N.E5, null] },
+        { chord: [N.D4, N.A3, N.F4],  melody: [N.F5, null, N.E5, N.D5, N.C5, null, N.A4, null] },
+        { chord: [N.G3, N.D4, N.Bb3], melody: [N.Bb4, null, N.C5, N.D5, N.F5, null, N.E5, N.D5] },
+        { chord: [N.C4, N.G3, N.E4],  melody: [N.C5, null, N.D5, N.E5, N.C5, null, null, null] }
+      ];
+
+      function ensureContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return false;
+          ctx = new AudioCtx();
+          masterGain = ctx.createGain();
+          masterGain.gain.value = 0.24;
+
+          // Echo lembut ala kotak musik malam berbintang
+          delayNode = ctx.createDelay(0.6);
+          delayNode.delayTime.value = 0.34;
+          delayGain = ctx.createGain();
+          delayGain.gain.value = 0.28;
+          const fbFilter = ctx.createBiquadFilter();
+          fbFilter.type = "lowpass";
+          fbFilter.frequency.value = 2200;
+
+          masterGain.connect(ctx.destination);
+          masterGain.connect(delayNode);
+          delayNode.connect(fbFilter);
+          fbFilter.connect(delayGain);
+          delayGain.connect(ctx.destination);
+          delayGain.connect(delayNode);
+        }
+        return true;
+      }
+
+      function playPadChord(freqs, now, duration) {
+        freqs.forEach((freq) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const filter = ctx.createBiquadFilter();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now);
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(920, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(0.095, now + 0.55);
+          gain.gain.exponentialRampToValueAtTime(0.055, now + duration * 0.72);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + duration + 0.05);
+        });
+      }
+
+      function playBellNote(freq, now, volume = 0.22, dur = 1.65) {
+        // Nada utama lembut
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const g1 = ctx.createGain();
+        const g2 = ctx.createGain();
+
+        osc1.type = "sine";
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.type = "triangle";
+        osc2.frequency.setValueAtTime(freq * 2, now);
+
+        g1.gain.setValueAtTime(0.0001, now);
+        g1.gain.linearRampToValueAtTime(volume, now + 0.025);
+        g1.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+        g2.gain.setValueAtTime(0.0001, now);
+        g2.gain.linearRampToValueAtTime(volume * 0.16, now + 0.015);
+        g2.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.45);
+
+        osc1.connect(g1);
+        osc2.connect(g2);
+        g1.connect(masterGain);
+        g2.connect(masterGain);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + dur + 0.05);
+        osc2.stop(now + dur * 0.5 + 0.05);
+      }
+
+      function tick() {
+        if (!running || !ctx || ctx.state !== "running") return;
+        const barIdx = Math.floor(stepIdx / 8) % bars.length;
+        const beatInBar = stepIdx % 8;
+        const bar = bars[barIdx];
+        const now = ctx.currentTime;
+
+        if (beatInBar === 0) {
+          playPadChord(bar.chord, now, 3.45);
+        }
+        // Arpeggio lembut latar di ketukan tertentu
+        if (beatInBar === 2 || beatInBar === 6) {
+          const arpNote = bar.chord[beatInBar === 2 ? 1 : 2] * 1.0;
+          playBellNote(arpNote, now, 0.075, 1.3);
+        }
+        const note = bar.melody[beatInBar];
+        if (note) {
+          playBellNote(note, now, 0.2, 1.85);
+        }
+        stepIdx = (stepIdx + 1) % (bars.length * 8);
+      }
+
+      async function start() {
+        if (!ensureContext()) return false;
+        try {
+          if (ctx.state === "suspended") await ctx.resume();
+        } catch (_) {
+          return false;
+        }
+        if (ctx.state !== "running") return false;
+        if (!running) {
+          running = true;
+          masterGain.gain.cancelScheduledValues(ctx.currentTime);
+          masterGain.gain.setValueAtTime(0.24, ctx.currentTime);
+          tick();
+          timerId = setInterval(tick, 430);
+        }
+        return true;
+      }
+
+      function pause() {
+        running = false;
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+        if (ctx && masterGain) {
+          masterGain.gain.cancelScheduledValues(ctx.currentTime);
+          masterGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.08);
+        }
+      }
+
+      return { start, pause };
+    })();
+
+    function updateMusicUI(playing) {
+      isPlaying = playing;
+      if (playing) {
+        musicStatusText.textContent = "Music: Playing...";
+        topMusicBtn.textContent = "⏸ Jeda Musik";
+        musicNoteBadge.classList.add("playing");
+      } else {
+        musicStatusText.textContent = "Music: Paused";
+        topMusicBtn.textContent = "▶ Putar Musik";
+        musicNoteBadge.classList.remove("playing");
+      }
+    }
+
+    async function startMusic() {
+      if (isPlaying) return;
+
+      // Coba putar lagu.mp3 terlebih dahulu jika tersedia
+      if (!mp3Unavailable && bgm.networkState !== 3) {
+        try {
+          await bgm.play();
+          usingSynth = false;
+          updateMusicUI(true);
+          removeUnlockListeners();
+          return;
+        } catch (err) {
+          if (err && err.name === "NotAllowedError") {
+            // Browser menunggu sentuhan/klik pertama untuk mengizinkan suara
+            return;
+          }
+          // Jika lagu.mp3 belum ada atau gagal dimuat, langsung pakai melodi piano romantis bawaan
+          mp3Unavailable = true;
+        }
+      }
+
+      // Fallback melodi piano & kotak musik romantis bawaan
+      const ok = await RomanticSynth.start();
+      if (ok) {
+        usingSynth = true;
+        updateMusicUI(true);
+        removeUnlockListeners();
+      }
+    }
+
+    function removeUnlockListeners() {
+      document.removeEventListener("pointerdown", startMusic, true);
+      document.removeEventListener("click", startMusic, true);
+      document.removeEventListener("touchstart", startMusic, true);
+      document.removeEventListener("keydown", startMusic, true);
+    }
+
+    // Langsung coba putar otomatis saat halaman dibuka + langsung nyala di sentuhan/klik paling pertama
+    startMusic();
+    window.addEventListener("load", startMusic);
+    document.addEventListener("pointerdown", startMusic, true);
+    document.addEventListener("click", startMusic, true);
+    document.addEventListener("touchstart", startMusic, true);
+    document.addEventListener("keydown", startMusic, true);
+
+    document.getElementById("enter-btn").addEventListener("click", () => {
+      intro.classList.add("hidden");
+      document.body.classList.add("entered");
+      // Smooth cinematic camera swoop into the 3D Universe of Love!
+      camera.position.set(0, 15.5, 42);
+      portalSwoop = 1;
+      spawnBurst();
+      setTimeout(() => spawnBurst(new THREE.Vector3(-4, 7, 3)), 260);
+      setTimeout(() => spawnBurst(new THREE.Vector3(4, 7, -2)), 520);
+      startMusic();
+      setTimeout(() => { skyActive = false; }, 1250);
+    });
+
+    async function toggleMusic(e) {
+      e.stopPropagation();
+      if (isPlaying) {
+        if (usingSynth) RomanticSynth.pause();
+        else bgm.pause();
+        updateMusicUI(false);
+      } else {
+        await startMusic();
+      }
+    }
+
+    topMusicBar.addEventListener("click", toggleMusic);
+    topMusicBtn.addEventListener("click", toggleMusic);
+
+    const modal = document.getElementById("letter-modal");
+    document.getElementById("close-letter").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("open");
+    });
+
+    /* ================= SPIDER-MAN MEMORY PHOTO GALLERY LOGIC ================= */
+    const galleryModal = document.getElementById("gallery-modal");
+    const photoBackdrop = document.getElementById("photo-backdrop");
+    const memoryImg = document.getElementById("memory-img");
+    const memoryTitle = document.getElementById("memory-title");
+    const memoryMeaning = document.getElementById("memory-meaning");
+    const galleryDots = document.getElementById("gallery-dots");
+    let currentMemoryIdx = 0;
+
+    function renderGalleryDots() {
+      galleryDots.innerHTML = "";
+      CONFIG.memories.forEach((_, idx) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "gallery-dot" + (idx === currentMemoryIdx ? " active" : "");
+        dot.setAttribute("aria-label", `Kenangan ${idx + 1}`);
+        dot.addEventListener("click", () => showMemory(idx));
+        galleryDots.appendChild(dot);
+      });
+    }
+
+    function showMemory(idx) {
+      currentMemoryIdx = (idx + CONFIG.memories.length) % CONFIG.memories.length;
+      const item = CONFIG.memories[currentMemoryIdx];
+      memoryTitle.textContent = item.title;
+      memoryMeaning.textContent = item.meaning;
+      photoBackdrop.style.backgroundImage = `url('${item.src}')`;
+      memoryImg.src = item.src;
+      renderGalleryDots();
+    }
+
+    function openGallery(startIdx = 0) {
+      showMemory(startIdx);
+      galleryModal.classList.add("open");
+    }
+
+    document.getElementById("prev-photo").addEventListener("click", () => showMemory(currentMemoryIdx - 1));
+    document.getElementById("next-photo").addEventListener("click", () => showMemory(currentMemoryIdx + 1));
+    document.getElementById("close-gallery").addEventListener("click", () => galleryModal.classList.remove("open"));
+    galleryModal.addEventListener("click", (e) => {
+      if (e.target === galleryModal) galleryModal.classList.remove("open");
+    });
+
+    // Dukungan tombol panah keyboard saat galeri terbuka
+    window.addEventListener("keydown", (e) => {
+      if (!galleryModal.classList.contains("open")) return;
+      if (e.key === "ArrowLeft") showMemory(currentMemoryIdx - 1);
+      else if (e.key === "ArrowRight") showMemory(currentMemoryIdx + 1);
+      else if (e.key === "Escape") galleryModal.classList.remove("open");
+    });
+
+    /* ================= 3D ANIMATION LOOP ================= */
+    const clock = new THREE.Clock();
+    let lastAutoFirework = 0;
+    let portalSwoop = 0;
+    let spinBoost = 0;
+    let extraSpin = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      if (portalSwoop > 0.015) {
+        camera.position.y += (8.2 - camera.position.y) * 0.075;
+        camera.position.z += (26 - camera.position.z) * 0.075;
+        portalSwoop *= 0.91;
+      } else {
+        portalSwoop = 0;
+      }
+
+      if (spinBoost > 0.0005) {
+        extraSpin += spinBoost;
+        spinBoost *= 0.955;
+      } else {
+        spinBoost = 0;
+      }
+
+      controls.update();
+      galaxy.rotation.y = t * 0.095 + extraSpin;
+      vortexPlane.rotation.z = -(t * 0.28 + extraSpin * 1.6);
+      universeGroup.rotation.y = extraSpin * 0.75;
+      stars.rotation.y = -t * 0.01;
+
+      const beat = 1 + Math.sin(t * 3.1) * 0.055 + Math.sin(t * 6.2) * 0.018;
+      heartPoints.scale.set(beat, beat, beat);
+      heartPoints.rotation.y = Math.atan2(camera.position.x, camera.position.z) + Math.sin(t * 0.7) * 0.24 + extraSpin * 1.2;
+
+      // Expanding Heartbeat Energy Pulse Rings on the Vortex
+      for (let i = 0; i < pulseRings.length; i++) {
+        const pr = pulseRings[i];
+        const p = (t * 0.34 + pr.phase) % 1;
+        const radius = 2.0 + p * 22.0;
+        pr.ring.scale.set(radius, radius, 1);
+        pr.ring.material.opacity = Math.sin(p * Math.PI) * 0.36;
+      }
+
+      // Rising Double-Helix Energy Stream from Vortex into the Giant 3D Heart
+      const sAttr = vortexStream.geometry.attributes.position;
+      for (let i = 0; i < streamCount; i++) {
+        const sm = streamMeta[i];
+        const p = (sm.progress + t * sm.speed) % 1;
+        const swirl = p * Math.PI * 5 + sm.arm * Math.PI + t * 2.1;
+        const r = (1 - p) * 2.8 + 0.25 + Math.sin(p * Math.PI * 3 + sm.phase) * 0.22;
+        sAttr.setXYZ(
+          i,
+          Math.cos(swirl) * r + sm.jitter * 0.28,
+          -0.2 + p * 7.2,
+          Math.sin(swirl) * r + sm.jitter * 0.28
+        );
+      }
+      sAttr.needsUpdate = true;
+
+      // Orbiting Golden-Pink Fairy-Dust Fireflies around the Giant Heart
+      const fAttr = heartFireflies.geometry.attributes.position;
+      for (let i = 0; i < fireflyCount; i++) {
+        const fm = fireflyMeta[i];
+        const a = fm.a + t * fm.speed;
+        const x = Math.cos(a) * fm.rx;
+        const y = 6.35 + Math.sin(a * 1.5 + fm.phase) * fm.ry * 0.65;
+        const z = Math.sin(a) * fm.rz;
+        fAttr.setXYZ(i, x, y, z);
+      }
+      fAttr.needsUpdate = true;
+
+      // 3D Shooting Comets streaking across the night sky
+      for (let i = 0; i < comets3D.length; i++) {
+        const cm = comets3D[i];
+        const cycle = (t + cm.delay) % cm.period;
+        const dur = 1.65;
+        if (cycle < dur) {
+          cm.line.visible = true;
+          const p = cycle / dur;
+          const dist = p * 52;
+          const attr = cm.line.geometry.attributes.position;
+          for (let k = 0; k < cm.trailLen; k++) {
+            const d = Math.max(0, dist - k * 0.72);
+            attr.setXYZ(
+              k,
+              cm.start.x + cm.dir.x * d,
+              cm.start.y + cm.dir.y * d,
+              cm.start.z + cm.dir.z * d
+            );
+          }
+          attr.needsUpdate = true;
+          cm.line.material.opacity = Math.sin(p * Math.PI) * 0.92;
+        } else {
+          cm.line.visible = false;
+        }
+      }
+
+      // Orbit Curved 3D Neon Romantic Phrases smoothly around the galaxy rings
+      for (let i = 0; i < orbitingPhrases.length; i++) {
+        const item = orbitingPhrases[i];
+        const a = item.angle + t * item.speed;
+        item.mesh.position.set(
+          Math.cos(a) * item.radius,
+          item.yBase + Math.sin(t * 1.45 + item.bobPhase) * 0.28,
+          Math.sin(a) * item.radius
+        );
+        item.mesh.rotation.y = Math.PI / 2 - a;
+        item.mesh.rotation.x = item.tilt;
+      }
+
+      // Orbit & Gently Rise Glowing Floating Hearts
+      for (let i = 0; i < floatingHearts.length; i++) {
+        const h = floatingHearts[i];
+        const a = h.angle + t * h.speed;
+        const yCycle = ((h.yBase + 1.2 + t * h.riseSpeed) % 8.4) - 1.0;
+        h.sprite.position.set(
+          Math.cos(a) * h.radius,
+          yCycle + Math.sin(t * 1.7 + h.bobPhase) * h.bobAmp * 0.5,
+          Math.sin(a) * h.radius
+        );
+        const hPulse = 1 + Math.sin(t * 3.0 + h.bobPhase) * 0.12;
+        h.sprite.scale.set(h.baseSize * hPulse, h.baseSize * hPulse, 1);
+      }
+
+      // Orbit Adorable Spider-Man, Hello Kitty, Love Bubbles & Sparkles with lively bobbing & rocking
+      for (let i = 0; i < characterSprites.length; i++) {
+        const ch = characterSprites[i];
+        const a = ch.angle + t * ch.speed;
+        ch.sprite.position.set(
+          Math.cos(a) * ch.radius,
+          ch.yBase + Math.sin(t * 2.0 + ch.bobPhase) * 0.42,
+          Math.sin(a) * ch.radius
+        );
+        ch.sprite.material.rotation = Math.sin(t * 1.9 + ch.bobPhase) * 0.12;
+        const hoverBoost = hoveredChar === ch.sprite ? 1.22 : 1;
+        const pulse = (1 + Math.sin(t * 2.6 + ch.bobPhase) * 0.06) * hoverBoost;
+        ch.sprite.scale.set(ch.baseSize * pulse, ch.baseSize * pulse, 1);
+      }
+
+      // Gentle Automatic Celebratory Sparkle Fireworks in the 3D Galaxy
+      if (document.body.classList.contains("entered") && !isAnyModalOpen() && t - lastAutoFirework > 4.6) {
+        lastAutoFirework = t;
+        const rx = (Math.random() - 0.5) * 14;
+        const ry = 4.5 + Math.random() * 5.0;
+        const rz = (Math.random() - 0.5) * 14;
+        spawnBurst(new THREE.Vector3(rx, ry, rz));
+      }
+
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const b = bursts[i];
+        b.life -= 0.017;
+        b.pts.material.opacity = Math.max(0, b.life);
+        const attr = b.pts.geometry.attributes.position;
+        for (let j = 0; j < b.velocities.length; j++) {
+          attr.setXYZ(
+            j,
+            attr.getX(j) + b.velocities[j].x,
+            attr.getY(j) + b.velocities[j].y,
+            attr.getZ(j) + b.velocities[j].z
+          );
+        }
+        attr.needsUpdate = true;
+        if (b.life <= 0) {
+          scene.remove(b.pts);
+          b.pts.geometry.dispose();
+          b.pts.material.dispose();
+          bursts.splice(i, 1);
+        }
+      }
+
+      for (let i = burstHearts.length - 1; i >= 0; i--) {
+        const bh = burstHearts[i];
+        bh.life -= 0.016;
+        bh.sprite.position.add(bh.vel);
+        bh.vel.y -= 0.0025;
+        bh.sprite.material.opacity = Math.max(0, bh.life);
+        if (bh.life <= 0) {
+          scene.remove(bh.sprite);
+          bh.sprite.material.dispose();
+          burstHearts.splice(i, 1);
+        }
+      }
+
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener("resize", () => {
+      resizeSky();
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+  </script>
+</body>
+</html>
